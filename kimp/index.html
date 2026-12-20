@@ -508,13 +508,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
 </section>
 </main>
 <footer>
-  시세: 업비트·빗썸·바이낸스·OKX·바이비트 공개 API를 이 브라우저에서 직접 호출합니다(중간 서버 없음, API 키 불필요). 환율: 두나무(하나은행 고시)·ExchangeRate-API·Frankfurter(ECB)·currency-api를 동시에 조회해 실시간 값을 우선 쓰고, 없으면 가장 최근 일간 값을 씁니다. 갱신 주기: 선택 코인 15초, 코인 순위·입출금 상태 3분(화면에 보일 때만), 환율 10분. 거래소 사정이나 접속 지역에 따라 일부 시세가 막힐 수 있으며, 그때는 직접 입력해 계산하세요. 이 페이지는 투자 권유가 아니며, 모든 수치는 예상치입니다.
+  시세: 업비트·빗썸·바이낸스·OKX·바이비트 공개 API를 이 브라우저에서 직접 호출합니다(중간 서버 없음, API 키 불필요). 환율: 두나무(하나은행 고시)·ExchangeRate-API·Frankfurter(ECB)·currency-api를 동시에 조회해 실시간 값을 우선 쓰고, 없으면 가장 최근 일간 값을 씁니다. 갱신 주기: 선택 코인 15초(업비트는 웹소켓 실시간 연결로 받아 15초마다 반영), 코인 순위·입출금 상태 3분(화면에 보일 때만), 환율 10분. 업비트는 브라우저 요청을 IP당 약 10초에 1회로 제한하므로 같은 네트워크에서 이 페이지를 여러 개 열면 업비트 순위가 늦게 갱신될 수 있습니다. 거래소 사정이나 접속 지역에 따라 일부 시세가 막힐 수 있으며, 그때는 직접 입력해 계산하세요. 이 페이지는 투자 권유가 아니며, 모든 수치는 예상치입니다.
 </footer>
 
 <div class="mbar" id="mbar"><div><small>실질 순수익률 (예상)</small><b id="mRet">—</b></div><div class="r" id="mNet">—</div></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script src="calc.js?v=20261220"></script>
+<script src="calc.js?v=20261220b"></script>
 <script>
 {
 'use strict';
@@ -672,6 +672,86 @@ const BYB = ['https://api.bybit.com', 'https://api.bytick.com'];
 const KRWB = {upbit:'https://api.upbit.com', bithumb:'https://api.bithumb.com'};
 const unlisted = (ex, coin) => !!(L.m[ex] && !L.m[ex][coin]);
 
+/* 업비트: 브라우저 요청(Origin 헤더 포함)은 IP당 약 10초에 1회로 제한된다 (응답 헤더 remaining-req: group=origin; min=6).
+   그래서 선택 코인 시세는 웹소켓으로 받고, REST는 줄을 세워 10.5초 간격으로만 보낸다. */
+const UQ = {last:0, chain:Promise.resolve()};
+function upbitGet(path, ms) {
+  const run = async () => {
+    for (let i = 0; i < 2; i++) {
+      const wait = UQ.last + 10500 - Date.now(); if (wait > 0) await sleep(wait);
+      const prev = UQ.last; UQ.last = Date.now();
+      try { return await getJ('https://api.upbit.com' + path, ms || 8000, 1); }
+      catch (e) { if (!e.status) UQ.last = prev; /* 업비트까지 가지 못한 요청은 제한에 안 들어간다 */ if (e.status !== 429 || i) throw e; }
+    }
+  };
+  const p = UQ.chain.then(run, run); UQ.chain = p.catch(() => {}); return p;
+}
+const UWS = {ws:null, coin:'', book:false, d:{}, at:0, subAt:0, fails:0, timer:0, ping:0, wanted:false};
+const until = (f, ms) => new Promise(r => { const t0 = Date.now(); const i = setInterval(() => { if (f() || Date.now() - t0 > ms) { clearInterval(i); r(); } }, 50); });
+function uwsOpen() {
+  UWS.wanted = true; clearTimeout(UWS.timer);
+  if (UWS.ws || !('WebSocket' in window)) return;
+  let ws; try { ws = new WebSocket('wss://api.upbit.com/websocket/v1'); } catch (e) { UWS.fails++; return; }
+  UWS.ws = ws; ws.binaryType = 'arraybuffer'; UWS.coin = '';
+  ws.onopen = () => { UWS.fails = 0; uwsSub(S.coin); clearInterval(UWS.ping); UWS.ping = setInterval(() => { try { ws.send('PING'); } catch (e) {} }, 60000); };
+  ws.onmessage = e => {
+    let j; try { j = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)); } catch (x) { return; }
+    const cd = j && j.cd; if (typeof cd !== 'string') return;
+    const sym = cd.slice(4); if (sym !== UWS.coin && sym !== 'USDT') return;
+    const o = UWS.d[sym] || (UWS.d[sym] = {});
+    if (j.ty === 'ticker' && +j.tp > 0) o.last = +j.tp;
+    else if (j.ty === 'orderbook') { const u = j.obu && j.obu[0]; if (u) { o.bid = +u.bp || undefined; o.ask = +u.ap || undefined; } }
+    UWS.at = Date.now();
+  };
+  ws.onerror = () => {};
+  ws.onclose = () => {
+    clearInterval(UWS.ping); if (UWS.ws === ws) UWS.ws = null;
+    if (UWS.wanted) { UWS.fails++; clearTimeout(UWS.timer); UWS.timer = setTimeout(uwsOpen, Math.min(60000, 2000 * 2 ** Math.min(UWS.fails, 5))); }
+  };
+}
+function uwsClose() { UWS.wanted = false; clearTimeout(UWS.timer); const ws = UWS.ws; UWS.ws = null; if (ws) try { ws.close(); } catch (e) {} }
+/* 코인 시세는 체결가만, 코인 호가는 '호가 기준'일 때만 구독해 모바일 데이터를 아낀다 (테더 호가는 가벼워 항상 구독) */
+function uwsSub(c) {
+  const ws = UWS.ws; if (!ws || ws.readyState !== 1) return false;
+  const book = S.basis === 'book'; if (c === UWS.coin && book === UWS.book) return false;
+  if (c !== UWS.coin) UWS.d = {};
+  UWS.coin = c; UWS.book = book; UWS.subAt = Date.now();
+  const codes = unlisted('upbit', c) ? ['KRW-USDT'] : ['KRW-' + c, 'KRW-USDT'];
+  try { ws.send(JSON.stringify([{ticket:'kimp-' + Math.random().toString(36).slice(2, 10)}, {type:'ticker', codes}, {type:'orderbook', codes:(book ? codes : ['KRW-USDT']).map(x => x + '.1')}, {format:'SIMPLE'}])); } catch (e) { return false; }
+  return true;
+}
+async function uwsQuote(c) {
+  if (!UWS.ws) return null;
+  if (UWS.ws.readyState === 0) await until(() => !UWS.ws || UWS.ws.readyState !== 0, 4000);
+  if (!UWS.ws || UWS.ws.readyState !== 1) return null;
+  if (UWS.at && Date.now() - UWS.at > 90000) { try { UWS.ws.close(); } catch (e) {} return null; }
+  uwsSub(c);
+  const ok = s => UWS.d[s] && UWS.d[s].last && (!UWS.book || UWS.d[s].bid);
+  /* 없는 코드는 업비트가 조용히 무시한다: 테더는 오는데 코인이 2.5초 안에 안 오면 미상장 */
+  await until(() => UWS.coin === c && ok('USDT') && (ok(c) || Date.now() - UWS.subAt > 2500), 5000);
+  if (UWS.coin !== c || !UWS.d.USDT) return null;
+  const d = {USDT:Object.assign({}, UWS.d.USDT)}; if (UWS.d[c] && UWS.d[c].last) d[c] = Object.assign({}, UWS.d[c]);
+  return {d, nl:!d[c], at:UWS.at, ws:true};
+}
+
+/* 업비트 전체 원화 시세 1회 요청 = 순위·상장 여부 + (웹소켓이 막힌 곳에서는) 선택 코인 시세. 동시에 부르면 한 요청을 같이 쓴다 */
+let upAllP = null;
+function upAll(maxAge) {
+  if (L.m.upbit && Date.now() - (L.mAtUp || 0) < maxAge) return Promise.resolve(L.m.upbit);
+  if (!upAllP) upAllP = upbitGet('/v1/ticker/all?quote_currencies=KRW', 10000).then(a => {
+    const m = {}; for (const x of Array.isArray(a) ? a : []) if (x && /^KRW-/.test(x.market) && +x.trade_price > 0) m[x.market.slice(4)] = {last:+x.trade_price, vol:+x.acc_trade_price_24h};
+    if (!m.USDT) throw new Error('응답 형식 오류');
+    L.m.upbit = m; L.mAtUp = Date.now(); return m;
+  }).finally(() => { upAllP = null; });
+  return upAllP;
+}
+async function upbitQ(c) {
+  const w = await uwsQuote(c); if (w) return w;
+  const m = await upAll(12000);
+  const d = {USDT:{last:m.USDT.last}}; if (m[c]) d[c] = {last:m[c].last};
+  return {d, nl:!m[c], at:L.mAtUp};
+}
+
 /* 선택 코인 + 테더 시세 (작은 요청, 15초마다) */
 async function krwQ(ex, coin) {
   const get = async syms => {
@@ -687,7 +767,7 @@ async function krwQ(ex, coin) {
   catch (e) { if (e.status === 404 || e.status === 400) return {d:await get(['USDT']), nl:true}; throw e; }
 }
 const QF = {
-  upbit: c => krwQ('upbit', c),
+  upbit: upbitQ,
   bithumb: c => krwQ('bithumb', c),
   async binance(c) {
     if (unlisted('binance', c)) return {d:{}, nl:true};
@@ -710,13 +790,7 @@ const QF = {
 };
 /* 거래소 전체 시세 (순위·상장 여부용, 3분마다 · 순위가 화면에 보일 때만) */
 const MF = {
-  async upbit() {
-    let a;
-    try { a = await getJ('https://api.upbit.com/v1/ticker/all?quote_currencies=KRW'); }
-    catch (e) { const mk = await getJ('https://api.upbit.com/v1/market/all'); a = await getJ('https://api.upbit.com/v1/ticker?markets=' + mk.filter(x => /^KRW-/.test(x.market)).map(x => x.market).join(',')); }
-    const m = {}; for (const x of a) if (x && /^KRW-/.test(x.market) && +x.trade_price > 0) m[x.market.slice(4)] = {last:+x.trade_price, vol:+x.acc_trade_price_24h};
-    return m;
-  },
+  upbit: () => upAll(30000),   /* 연달아 새로고침해도 10초 1회 제한을 아낀다 */
   async bithumb() {
     const t = await getJ('https://api.bithumb.com/public/ticker/ALL_KRW'); const m = {};
     for (const [k, v] of Object.entries(t.data || {})) if (v && typeof v === 'object' && +v.closing_price > 0) m[k] = {last:+v.closing_price, vol:+v.acc_trade_value_24H};
@@ -767,7 +841,7 @@ async function refreshQuotes() {
   const now = Date.now();
   rs.forEach((r, i) => {
     const k = ks[i], prev = L.Q[k] && L.Q[k].coin === coin ? L.Q[k] : null, msg = (r.reason && r.reason.message) || '실패';
-    if (r.status === 'fulfilled') { L.Q[k] = {coin, d:r.value.d, nl:!!r.value.nl, at:now, err:''}; L.ok[k] = now; }
+    if (r.status === 'fulfilled') { L.Q[k] = {coin, d:r.value.d, nl:!!r.value.nl, at:r.value.at || now, ws:!!r.value.ws, err:''}; L.ok[k] = now; }
     /* 바이낸스는 없는 심볼에 CORS 헤더 없는 400을 돌려줘 브라우저에선 '연결 차단'으로 보인다. 5분 안에 정상 응답이 있었다면 미상장으로 추정 */
     else if (k === 'binance' && msg === '연결 차단' && !(prev && prev.at && !prev.nl) && now - (L.ok[k] || 0) < 300000) L.Q[k] = {coin, d:{}, nl:true, guess:true, at:now, err:''};
     else L.Q[k] = {coin, d:prev ? prev.d : {}, nl:prev ? prev.nl : false, guess:prev ? prev.guess : false, at:prev ? prev.at : 0, err:msg};
@@ -794,11 +868,12 @@ async function refreshAll(unlock) {
   if (aBusy) return; aBusy = true;
   $('btnLive').disabled = true; $('btnLive').textContent = '불러오는 중…';
   if (!S.live) { $('badge').className = 'badge load'; $('badge').textContent = '실시간 불러오는 중'; }
+  if (!document.hidden) uwsOpen();
   await Promise.all([refreshQuotes(), refreshMarkets(), refreshFx()]);
   aBusy = false; $('btnLive').disabled = false;
   S.note = '';
   if (!ALLX.some(hasData)) {
-    S.live = false; $('btnLive').textContent = '실시간 시세 불러오기';
+    S.live = false; $('btnLive').textContent = '실시간 시세 불러오기'; uwsClose();
     const e = (L.Q.upbit && L.Q.upbit.err) || L.mErr.upbit || '연결 실패';
     S.note = `실시간 시세를 불러오지 못했습니다 (${e}). 네트워크가 막혀 있거나 claude.ai 미리보기처럼 외부 호출이 차단된 곳에서는 예시값·직접 입력으로만 계산됩니다.`;
     recalc(); renderRank(); return;
@@ -855,7 +930,7 @@ function exampleFill(onlyCoin) {
 function chip(k) {
   const x = L.Q[k], name = EXN[k];
   if (x && x.coin === S.coin) {
-    if (x.at && !x.err) return `<span class="src ok" data-at="${x.at}" data-stale="1">● ${name}${x.nl ? ' · ' + esc(S.coin) + (x.guess ? ' 미상장(추정)' : ' 미상장') : ''} <i class="age"></i></span>`;
+    if (x.at && !x.err) return `<span class="src ok" data-at="${x.at}" data-stale="1">● ${name}${x.ws ? ' 실시간 연결' : ''}${x.nl ? ' · ' + esc(S.coin) + (x.guess ? ' 미상장(추정)' : ' 미상장') : ''} <i class="age"></i></span>`;
     if (x.at) return `<span class="src stale" data-at="${x.at}">⚠ ${name} 이전 값 <i class="age"></i></span>`;
     return `<span class="src fail">✕ ${name} ${esc(x.err)}</span>`;
   }
@@ -1081,7 +1156,9 @@ function renderScen(p) {
     $('scCtl').innerHTML = ctl; $('scCtl').dataset.v = S.scen + S.tpUnit + S.fxMode;
     const ta = $('tpAmt'); if (ta) { bindFmt(ta); ta.addEventListener('input', () => renderGoal()); }
   }
+  const sl = [...$('scBox').querySelectorAll('.scroll')].map(e => e.scrollLeft);
   $('scBox').innerHTML = out;
+  $('scBox').querySelectorAll('.scroll').forEach((e, i) => { if (sl[i]) e.scrollLeft = sl[i]; });
   if (S.scen === 'goal') renderGoal();
 }
 function renderGoal() {
@@ -1171,7 +1248,7 @@ function renderRank() {
   } else {
     T = EXD.tether; fx = EXD.fx;
     rows = Object.entries(EXD.coins).map(([k, v]) => ({s:k, pd:v.pd, po:v.po, vol:v.vol}));
-    lab = `<span class="pill amb">예시 데이터 · 가상 수치</span> 환율 ${nf(fx, 0)}원 · 테더 ${nf(T, 0)}원 가정. ${S.live ? esc(EXN[S.dom] + ' × ' + EXN[S.ovs]) + ' 전체 시세가 없어 예시를 표시합니다.' : '실시간 시세를 불러오면 실제 순위로 바뀝니다.'}`;
+    lab = `<span class="pill amb">예시 데이터 · 가상 수치</span> 환율 ${nf(fx, 0)}원 · 테더 ${nf(T, 0)}원 가정. ${S.live ? esc(EXN[S.dom] + ' × ' + EXN[S.ovs]) + ' 전체 시세가 없어 예시를 표시합니다' + (L.mErr[S.dom] || L.mErr[S.ovs] ? ' (' + esc(L.mErr[S.dom] ? EXN[S.dom] + ' ' + L.mErr[S.dom] : EXN[S.ovs] + ' ' + L.mErr[S.ovs]) + ', 3분 뒤 자동 재시도).' : '.') : '실시간 시세를 불러오면 실제 순위로 바뀝니다.'}`;
   }
   rows.forEach(r => { r.gen = r.pd / (r.po * uu * fx) - 1; r.real = r.pd / (r.po * T) - 1; });
   const total = rows.length;
@@ -1275,7 +1352,7 @@ function bind() {
   $('wdU').addEventListener('input', () => { S.wdU[S.dir] = $('wdU').value; recalc(); });
   ['sK', 'sT', 'sAmt', 'sCost'].forEach(id => $(id).addEventListener('input', () => { renderSimple(); save(); }));
   $('segDir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.dir) return; S.dir = b.dataset.v; segSet('segDir', S.dir); setWdForCoin(); if (S.live) applyLive(); recalc(); });
-  $('segBasis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.basis = b.dataset.v; segSet('segBasis', S.basis); if (S.live) applyLive(); recalc(); });
+  $('segBasis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.basis = b.dataset.v; segSet('segBasis', S.basis); if (S.live) { applyLive(); if (uwsSub(S.coin)) tickQuotes(); } recalc(); });
   $('segUnit').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.dataset.v === S.unit) return;
     const a = num('amt'), T = num('tether');
@@ -1335,7 +1412,13 @@ function bind() {
   setInterval(() => { if (S.live && rankVis && !document.hidden && !aBusy) marketTick(); }, MARKET_MS);
   setInterval(async () => { if (S.live && !document.hidden && !aBusy) { await refreshFx(); applyLive(); recalc(); } }, FX_MS);
   setInterval(tickAges, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.live && S.auto && !aBusy && Date.now() - L.at > QUOTE_MS) tickQuotes(); });
+  /* 탭이 30초 넘게 숨겨지면 웹소켓을 닫아 데이터를 아끼고, 돌아오면 다시 연결해 바로 갱신 */
+  let hideT = 0;
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(hideT);
+    if (document.hidden) { hideT = setTimeout(uwsClose, 30000); return; }
+    if (S.live) { uwsOpen(); if (S.auto && !aBusy && Date.now() - L.at > QUOTE_MS) tickQuotes(); }
+  });
 }
 
 /* ---------- 시작 ---------- */
