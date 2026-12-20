@@ -514,7 +514,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
 <div class="mbar" id="mbar"><div><small>실질 순수익률 (예상)</small><b id="mRet">—</b></div><div class="r" id="mNet">—</div></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script src="calc.js?v=20261220b"></script>
+<script src="calc.js?v=20261220c"></script>
 <script>
 {
 'use strict';
@@ -673,27 +673,35 @@ const KRWB = {upbit:'https://api.upbit.com', bithumb:'https://api.bithumb.com'};
 const unlisted = (ex, coin) => !!(L.m[ex] && !L.m[ex][coin]);
 
 /* 업비트: 브라우저 요청(Origin 헤더 포함)은 IP당 약 10초에 1회로 제한된다 (응답 헤더 remaining-req: group=origin; min=6).
-   그래서 선택 코인 시세는 웹소켓으로 받고, REST는 줄을 세워 10.5초 간격으로만 보낸다. */
+   웹소켓 연결(핸드셰이크)도 같은 제한에 들어간다. 그래서 REST와 웹소켓 연결을 한 줄로 세워 10.5초 간격으로만 보낸다.
+   선택 코인 시세는 연결된 웹소켓으로 계속 받는다. */
 const UQ = {last:0, chain:Promise.resolve()};
-function upbitGet(path, ms) {
+function upbitRun(fn) {
   const run = async () => {
-    for (let i = 0; i < 2; i++) {
-      const wait = UQ.last + 10500 - Date.now(); if (wait > 0) await sleep(wait);
-      const prev = UQ.last; UQ.last = Date.now();
-      try { return await getJ('https://api.upbit.com' + path, ms || 8000, 1); }
-      catch (e) { if (!e.status) UQ.last = prev; /* 업비트까지 가지 못한 요청은 제한에 안 들어간다 */ if (e.status !== 429 || i) throw e; }
-    }
+    const wait = UQ.last + 10500 - Date.now(); if (wait > 0) await sleep(wait);
+    const prev = UQ.last; UQ.last = Date.now();
+    return fn(() => { UQ.last = prev; });   /* 업비트까지 가지 못한 요청은 제한에 안 들어가므로 자리를 돌려준다 */
   };
   const p = UQ.chain.then(run, run); UQ.chain = p.catch(() => {}); return p;
 }
-const UWS = {ws:null, coin:'', book:false, d:{}, at:0, subAt:0, fails:0, timer:0, ping:0, wanted:false};
+async function upbitGet(path, ms) {
+  for (let i = 0; ; i++) {
+    try { return await upbitRun(refund => getJ('https://api.upbit.com' + path, ms || 8000, 1).catch(e => { if (!e.status) refund(); throw e; })); }
+    catch (e) { if (e.status !== 429 || i) throw e; }
+  }
+}
+const UWS = {ws:null, coin:'', book:false, d:{}, at:0, subAt:0, fails:0, bad:0, off:false, queued:false, timer:0, ping:0, wanted:false};
 const until = (f, ms) => new Promise(r => { const t0 = Date.now(); const i = setInterval(() => { if (f() || Date.now() - t0 > ms) { clearInterval(i); r(); } }, 50); });
 function uwsOpen() {
   UWS.wanted = true; clearTimeout(UWS.timer);
-  if (UWS.ws || !('WebSocket' in window)) return;
-  let ws; try { ws = new WebSocket('wss://api.upbit.com/websocket/v1'); } catch (e) { UWS.fails++; return; }
-  UWS.ws = ws; ws.binaryType = 'arraybuffer'; UWS.coin = '';
-  ws.onopen = () => { UWS.fails = 0; uwsSub(S.coin); clearInterval(UWS.ping); UWS.ping = setInterval(() => { try { ws.send('PING'); } catch (e) {} }, 60000); };
+  if (UWS.ws || UWS.queued || UWS.off || !('WebSocket' in window)) return;
+  UWS.queued = true;
+  upbitRun(refund => { UWS.queued = false; if (!UWS.wanted || UWS.ws || !uwsConnect()) refund(); });
+}
+function uwsConnect() {
+  let ws; try { ws = new WebSocket('wss://api.upbit.com/websocket/v1'); } catch (e) { UWS.off = true; return false; }
+  UWS.ws = ws; ws.binaryType = 'arraybuffer'; UWS.coin = ''; let opened = false;
+  ws.onopen = () => { opened = true; UWS.fails = 0; UWS.bad = 0; uwsSub(S.coin); clearInterval(UWS.ping); UWS.ping = setInterval(() => { try { ws.send('PING'); } catch (e) {} }, 60000); };
   ws.onmessage = e => {
     let j; try { j = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)); } catch (x) { return; }
     const cd = j && j.cd; if (typeof cd !== 'string') return;
@@ -706,8 +714,10 @@ function uwsOpen() {
   ws.onerror = () => {};
   ws.onclose = () => {
     clearInterval(UWS.ping); if (UWS.ws === ws) UWS.ws = null;
-    if (UWS.wanted) { UWS.fails++; clearTimeout(UWS.timer); UWS.timer = setTimeout(uwsOpen, Math.min(60000, 2000 * 2 ** Math.min(UWS.fails, 5))); }
+    if (!opened && ++UWS.bad >= 3) UWS.off = true;   /* 세 번 연속 연결 실패면 이 페이지에서는 REST만 쓴다 (새로고침 버튼으로 다시 시도) */
+    if (UWS.wanted && !UWS.off) { UWS.fails++; clearTimeout(UWS.timer); UWS.timer = setTimeout(uwsOpen, Math.min(60000, 2000 * 2 ** Math.min(UWS.fails, 5))); }
   };
+  return true;
 }
 function uwsClose() { UWS.wanted = false; clearTimeout(UWS.timer); const ws = UWS.ws; UWS.ws = null; if (ws) try { ws.close(); } catch (e) {} }
 /* 코인 시세는 체결가만, 코인 호가는 '호가 기준'일 때만 구독해 모바일 데이터를 아낀다 (테더 호가는 가벼워 항상 구독) */
@@ -850,17 +860,16 @@ async function refreshQuotes() {
 }
 /* 전체 목록에 없는 코인은 '연결 실패'가 아니라 '미상장'으로 본다 (일부 거래소는 오류 응답에 CORS 헤더가 없어 구분이 안 됨) */
 function fixNL() { for (const k of ALLX) { const x = L.Q[k]; if (x && !x.d[x.coin] && unlisted(k, x.coin) && (x.err || x.guess) && (OVSS.includes(k) || x.d.USDT)) { x.nl = true; x.guess = false; x.err = ''; x.at = x.at || Date.now(); } } }
-async function refreshMarkets() {
+/* 거래소마다 도착하는 대로 반영한다 (업비트는 10초 제한 때문에 늦게 올 수 있음) */
+async function refreshMarkets(onEach) {
   if (mBusy) return; mBusy = true;
-  const ks = Object.keys(MF);
-  const rs = await Promise.allSettled(ks.map(k => MF[k]()).concat(bstF()));
-  rs.forEach((r, i) => {
-    if (i === ks.length) { if (r.status === 'fulfilled') { L.bst = r.value; L.bstAt = Date.now(); L.bstErr = ''; } else L.bstErr = (r.reason && r.reason.message) || '실패'; return; }
-    const k = ks[i]; if (r.status === 'fulfilled') { L.m[k] = r.value; L.mErr[k] = ''; } else L.mErr[k] = (r.reason && r.reason.message) || '실패';
-  });
-  if (ks.some(k => L.mErr[k] === '')) L.mAt = Date.now();
-  fixNL(); mBusy = false;
+  const msg = e => (e && e.message) || '실패';
+  const each = () => { fixNL(); if (onEach) onEach(); };
+  await Promise.all(Object.keys(MF).map(k => MF[k]().then(v => { L.m[k] = v; L.mErr[k] = ''; L.mAt = Date.now(); }, e => { L.mErr[k] = msg(e); }).then(each))
+    .concat(bstF().then(v => { L.bst = v; L.bstAt = Date.now(); L.bstErr = ''; }, e => { L.bstErr = msg(e); }).then(each)));
+  mBusy = false;
 }
+function marketsUI() { updateCoinList(); renderRank(); renderWallet(); renderMarket(); }
 async function refreshFx() { try { L.fx = await fxF(); L.fxErr = ''; } catch (e) { L.fxErr = e.message; } }
 const hasData = ex => !!((L.Q[ex] && L.Q[ex].at) || L.m[ex]);
 
@@ -868,8 +877,10 @@ async function refreshAll(unlock) {
   if (aBusy) return; aBusy = true;
   $('btnLive').disabled = true; $('btnLive').textContent = '불러오는 중…';
   if (!S.live) { $('badge').className = 'badge load'; $('badge').textContent = '실시간 불러오는 중'; }
-  if (!document.hidden) uwsOpen();
-  await Promise.all([refreshQuotes(), refreshMarkets(), refreshFx()]);
+  if (unlock) { UWS.off = false; UWS.bad = 0; }
+  /* 업비트: 전체 시세 1회(순위 + 선택 코인 체결가)를 먼저 받고, 웹소켓 연결은 그 뒤에 줄 세운다 (10.5초 간격) */
+  const mP = refreshMarkets(() => { if (!aBusy && S.live) marketsUI(); });
+  await Promise.all([refreshQuotes(), refreshFx(), Promise.race([mP, sleep(3000)])]);
   aBusy = false; $('btnLive').disabled = false;
   S.note = '';
   if (!ALLX.some(hasData)) {
@@ -879,6 +890,7 @@ async function refreshAll(unlock) {
     recalc(); renderRank(); return;
   }
   S.live = true; $('btnLive').textContent = '시세 새로고침';
+  if (!document.hidden) uwsOpen();
   for (const [list, key, sel] of [[OVSS, 'ovs', 'selOvs'], [DOMS, 'dom', 'selDom']]) {
     if (!hasData(S[key])) { const alt = list.find(hasData); if (alt) { S.note += `${EXN[S[key]]} 시세를 못 불러와 ${EXN[alt]}로 바꿨습니다. `; S[key] = alt; $(sel).value = alt; } }
   }
@@ -1400,7 +1412,7 @@ function bind() {
 
   /* 갱신 주기: 선택 코인 15초 · 전체 시세(순위·입출금) 3분, 순위나 체크리스트가 화면에 보일 때만 · 환율 10분 */
   let rankVis = false;
-  const marketTick = async () => { await refreshMarkets(); updateCoinList(); renderRank(); renderWallet(); renderMarket(); };
+  const marketTick = async () => { await refreshMarkets(); marketsUI(); };
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => { rankVis = es.some(x => x.isIntersecting) || [...document.querySelectorAll('#rank,#check')].some(el => el.dataset.vis === '1');
       es.forEach(x => { x.target.dataset.vis = x.isIntersecting ? '1' : ''; });
@@ -1417,7 +1429,9 @@ function bind() {
   document.addEventListener('visibilitychange', () => {
     clearTimeout(hideT);
     if (document.hidden) { hideT = setTimeout(uwsClose, 30000); return; }
-    if (S.live) { uwsOpen(); if (S.auto && !aBusy && Date.now() - L.at > QUOTE_MS) tickQuotes(); }
+    if (!S.live) return;
+    /* 시세 요청을 웹소켓 연결보다 먼저 줄 세운다 */
+    if (S.auto && !aBusy && Date.now() - L.at > QUOTE_MS) tickQuotes().then(uwsOpen, uwsOpen); else uwsOpen();
   });
 }
 
