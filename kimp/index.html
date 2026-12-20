@@ -6,6 +6,25 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05070a">
 <title>김프 실질 수익률 계산기</title>
+<meta name="description" content="일반 김프에서 테더(USDT) 프리미엄을 걷어낸 실질 김프와 수수료·출금비·슬리피지 차감 후 순수익률을 계산합니다. 업비트·빗썸 × 바이낸스·OKX·바이비트 실시간 시세 비교, 손익분기 김프, 자금 이동 시뮬레이션.">
+<link rel="canonical" href="https://zerosum0032.github.io/wickan-notice-sender/kimp/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="김프 실질 수익률 계산기">
+<meta property="og:title" content="김프 실질 수익률 계산기 · 테더 프리미엄을 뺀 진짜 차익">
+<meta property="og:description" content="일반 김프에서 테더(USDT) 프리미엄을 걷어낸 실질 김프와 수수료·출금비·슬리피지 차감 후 순수익률을 계산합니다. 업비트·빗썸 × 바이낸스·OKX·바이비트 실시간 시세 비교, 손익분기 김프, 자금 이동 시뮬레이션.">
+<meta property="og:url" content="https://zerosum0032.github.io/wickan-notice-sender/kimp/">
+<meta property="og:image" content="https://zerosum0032.github.io/wickan-notice-sender/kimp/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="일반 김프 +3% ÷ 테더 김프 +1% → 실질 김프 +1.98% → 비용 차감 순수익률 +1.41% 예시">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="김프 실질 수익률 계산기">
+<meta name="twitter:description" content="테더 프리미엄을 뺀 실질 김프와 수수료 차감 후 순수익률을 거래소별로 계산">
+<meta name="twitter:image" content="https://zerosum0032.github.io/wickan-notice-sender/kimp/og.png">
 <meta name="claude:search" content="암호화폐 김치프리미엄(김프) 차익거래의 실질 수익률을 계산하는 블랙 테마 트레이딩 대시보드. 환율 기준 일반 김프에서 테더(USDT) 프리미엄을 걷어낸 실질 김프와 수수료·출금비·슬리피지 차감 후 순수익률을 계산하고, 업비트·빗썸과 바이낸스·OKX·바이비트 시세를 거래소별로 비교한다. 자금 이동 단계 시뮬레이션, 손익분기 김프, 시나리오 표, 코인별 실질 김프 순위를 제공한다.">
 <style>
 :root{--bg:#05070a;--p1:#0b0f14;--p2:#10161d;--p3:#161d26;--line:#1c2530;--line2:#2a3542;--ink:#e8edf2;--mut:#8b98a6;--mut2:#5d6977;--up:#16c784;--upbg:rgba(22,199,132,.12);--dn:#f6465d;--dnbg:rgba(246,70,93,.12);--amb:#f0b90b;--ambbg:rgba(240,185,11,.1);--blu:#3d8bfd;color-scheme:dark}
@@ -83,7 +102,8 @@ input.txt{text-align:left;padding:0 12px;text-transform:uppercase}
 .chip.on,.chip:hover{border-color:var(--blu);color:#fff}
 .srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .src{font-size:11.5px;border-radius:6px;padding:3px 8px;background:#11161c;color:var(--mut);border:1px solid var(--line)}
-.src.ok{color:var(--up)}.src.fail{color:var(--dn)}
+.src.ok{color:var(--up)}.src.fail{color:var(--dn)}.src.stale{color:var(--amb)}
+.src .age{font-style:normal;opacity:.75;font-variant-numeric:tabular-nums}
 .mini{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);background:#070a0e;border:1px dashed var(--line2);border-radius:10px;padding:8px 10px}
 .mini b{color:var(--ink)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -206,6 +226,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
     </div>
   </div>
 </header>
+<noscript><div class="warn" style="background:var(--dnbg);color:#ff9aa7">이 계산기는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</div></noscript>
 <div class="warn">결과는 입력값 기준 <b>예상치</b>입니다. 전송 중 가격 변동·김프 축소·입출금 중단으로 실제 결과는 달라질 수 있으며 확정 수익이 아닙니다.</div>
 <nav class="jump scroll" aria-label="섹션 바로가기">
   <a href="#calc">계산기</a><a href="#ex">거래소별 비교</a><a href="#simple">간편 계산</a><a href="#flow">자금 이동</a><a href="#scen">시나리오</a><a href="#rank">코인 순위</a><a href="#check">실행 전 체크</a><a href="#terms">용어·공식</a>
@@ -233,6 +254,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
           <div class="lb"><label for="coinIn">코인 종목</label><button class="q" type="button" data-tip="coin" aria-label="설명">?</button><span class="tag" id="t_coin">예시</span></div>
           <input id="coinIn" class="in txt" list="coinList" value="BTC" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="coinHint">
           <datalist id="coinList"></datalist>
+          <p class="hint" id="coinHint" aria-live="polite"></p>
           <div class="chips" id="coinChips"></div>
         </div>
         <div class="full">
@@ -243,8 +265,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
           </div>
         </div>
       </div>
-      <div class="srcs" id="srcs" aria-live="polite"></div>
-      <label class="ck1" style="margin-top:6px"><input type="checkbox" id="auto" checked> 실시간 모드에서 30초마다 자동 갱신</label>
+      <div class="srcs" id="srcs"></div>
+      <label class="ck1" style="margin-top:6px"><input type="checkbox" id="auto" checked> 실시간 모드에서 15초마다 자동 갱신</label>
 
       <div class="fg" style="margin-top:12px">
         <div>
@@ -317,7 +339,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
   </div>
 
   <div class="col-out">
-    <div class="card hero" id="hero" aria-live="polite">
+    <div class="card hero" id="hero">
       <div class="k">실질 순수익률 <span class="mut" style="font-weight:500">수수료·출금비·슬리피지 차감 후 · 예상</span><button class="q" type="button" data-tip="ret" aria-label="설명">?</button></div>
       <div class="big" id="hRet">—</div>
       <div class="sub" id="hNet">—</div>
@@ -486,20 +508,24 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 140px;color:var(--mut2);fon
 </section>
 </main>
 <footer>
-  시세: 업비트·빗썸·바이낸스·OKX·바이비트 공개 API를 이 브라우저에서 직접 호출합니다(중간 서버 없음, API 키 불필요). 환율: 두나무(하나은행 고시) → ExchangeRate-API → Frankfurter(ECB) 순으로 시도합니다. 거래소 사정이나 접속 지역에 따라 일부 시세가 막힐 수 있으며, 그때는 직접 입력해 계산하세요. 이 페이지는 투자 권유가 아니며, 모든 수치는 예상치입니다.
+  시세: 업비트·빗썸·바이낸스·OKX·바이비트 공개 API를 이 브라우저에서 직접 호출합니다(중간 서버 없음, API 키 불필요). 환율: 두나무(하나은행 고시)·ExchangeRate-API·Frankfurter(ECB)·currency-api를 동시에 조회해 실시간 값을 우선 쓰고, 없으면 가장 최근 일간 값을 씁니다. 갱신 주기: 선택 코인 15초, 코인 순위·입출금 상태 3분(화면에 보일 때만), 환율 10분. 거래소 사정이나 접속 지역에 따라 일부 시세가 막힐 수 있으며, 그때는 직접 입력해 계산하세요. 이 페이지는 투자 권유가 아니며, 모든 수치는 예상치입니다.
 </footer>
 
 <div class="mbar" id="mbar"><div><small>실질 순수익률 (예상)</small><b id="mRet">—</b></div><div class="r" id="mNet">—</div></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
+<script src="calc.js?v=20261220"></script>
 <script>
 {
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const C = window.KimpCalc;
 const EXN = {upbit:'업비트', bithumb:'빗썸', binance:'바이낸스', okx:'OKX', bybit:'바이비트'};
-const DOMS = ['upbit','bithumb'], OVSS = ['binance','okx','bybit'];
+const DOMS = ['upbit','bithumb'], OVSS = ['binance','okx','bybit'], ALLX = DOMS.concat(OVSS);
 const LSK = 'kimpCalc.v1';
+const QUOTE_MS = 15000, MARKET_MS = 180000, FX_MS = 600000;
 
 /* ---------- 예시 데이터 (가상 수치) ---------- */
 const EXD = {fx:1400, tether:1414, coins:{
@@ -511,8 +537,9 @@ const DEF = {amt:'10,000', unit:'USDT', feeO:'0.1', feeD:'0.05', feeT:'0.05', sl
 
 /* ---------- 상태 ---------- */
 const S = {dir:'fwd', dom:'upbit', ovs:'binance', coin:'BTC', basis:'last', auto:true, unit:'USDT', live:false,
-  src:{fx:'ex', tether:'ex', po:'ex', pd:'ex'}, wd:{}, wdU:{}, sb:'fx', scen:'amt', fxMode:'a', tpUnit:'USDT', ck:{}, note:''};
-const L = {m:{}, t:{}, err:{}, fx:null, bst:null, ub:null, at:0};
+  src:{fx:'ex', tether:'ex', po:'ex', pd:'ex'}, wd:{}, wdU:{}, sb:'fx', scen:'amt', fxMode:'a', tpUnit:'USDT', ck:{}, note:'', book:null};
+/* m: 거래소별 전체 시세(순위용), Q: 선택 코인·테더 시세(15초), fx: 환율, bst: 빗썸 입출금 상태 */
+const L = {m:{}, mAt:0, mErr:{}, Q:{}, ok:{}, at:0, fx:null, fxErr:'', bst:null, bstAt:0, bstErr:''};
 
 /* ---------- 숫자 형식 ---------- */
 const nf = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}) : '—';
@@ -531,6 +558,9 @@ function money(v, unit, signed) {
   return s + nfx(a, 8) + ' ' + unit;
 }
 const won = (v, signed) => money(v, 'KRW', signed);
+const tm = t => t ? new Date(t).toLocaleTimeString('ko-KR', {hour12:false}) : '';
+const dt = t => t ? new Date(t).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}) : '';
+function ago(t) { if (!t) return ''; const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? Math.floor(s) + '초 전' : s < 3600 ? Math.floor(s / 60) + '분 전' : tm(t); }
 
 /* ---------- 입력 ---------- */
 function fmtStr(raw) {
@@ -557,71 +587,6 @@ function bindFmt(el) {
     }
   });
 }
-
-/* ---------- 계산 엔진 ----------
- 김프(fwd): USDT → (해외 매수) 코인 → (출금) → (국내 매도) KRW → (테더 매수) USDT → (출금) USDT
- 역프(rev): KRW → (국내 매수) 코인 → (출금) → (해외 매도) USDT → (출금) → (국내 테더 매도) KRW
- 각 단계 손실은 '남은 단계를 비용 없이 진행했을 때의 최종 자산' 기준으로 환산해 합계가 정확히 (수수료 전 최종 − 최종)이 되게 한다. */
-function run(p) {
-  const {dir, I, fx, uu, T, po, pd, fo, fd, ft, wc, wu, s} = p;
-  const r = {dir, I, gen: pd / (po * uu * fx) - 1, tet: T / (uu * fx) - 1, real: pd / (po * T) - 1, c:{feeO:0, feeD:0, feeT:0, wdC:0, wdU:0, slip:0}, steps:[], ok:true, err:''};
-  if (dir === 'fwd') {
-    r.unit = 'USDT';
-    const kC = pd / T;
-    const q0 = I / po, qS = I / (po * (1 + s)), q1 = qS * (1 - fo);
-    const s1 = (q0 - qS) * kC, f1 = qS * fo * kC; r.c.slip += s1; r.c.feeO = f1;
-    const q2 = q1 - wc; r.c.wdC = wc * kC;
-    if (q2 <= 0) { r.ok = false; r.err = '코인 출금 수수료가 매수 수량보다 큽니다.'; }
-    const kG = q2 * pd, kS = kG * (1 - s), k1 = kS * (1 - fd);
-    const s3 = (kG - kS) / T, f3 = kS * fd / T; r.c.slip += s3; r.c.feeD = f3;
-    const uG = k1 / T, uS = k1 / (T * (1 + s)), u1 = uS * (1 - ft);
-    const s4 = uG - uS, f4 = uS * ft; r.c.slip += s4; r.c.feeT = f4;
-    const u2 = u1 - wu; r.c.wdU = wu;
-    if (u2 <= 0 && r.ok) { r.ok = false; r.err = '테더 출금 수수료가 회수 수량보다 큽니다.'; }
-    r.final = u2; r.gross = I * pd / (po * T);
-    r.steps = [
-      {h:[q1, p.coin], c:[['매수 수수료', qS * fo, p.coin, f1], ['슬리피지', q0 - qS, p.coin, s1]], px:`체결가 ${nfx(po * (1 + s), poDp(po))} USDT`},
-      {h:[q2, p.coin], c:[['출금 수수료', wc, p.coin, wc * kC]], rk:'전송 중 코인 가격 변동·김프 축소 위험 구간'},
-      {h:[k1, 'KRW'], c:[['매도 수수료', kS * fd, 'KRW', f3], ['슬리피지', kG - kS, 'KRW', s3]], px:`체결가 ${won(pd * (1 - s))}`},
-      {h:[u1, 'USDT'], c:[['매수 수수료', uS * ft, 'USDT', f4], ['슬리피지', uG - uS, 'USDT', s4]], px:`체결가 ${nf(T * (1 + s), 2)}원`},
-      {h:[u2, 'USDT'], c:[['출금 수수료', wu, 'USDT', wu]], rk:'네트워크 혼잡 시 도착 지연 가능'}];
-    const g = pd * (1 - s) * (1 - fd) * (1 - ft) / (T * (1 + s));
-    r.m = (1 - fo) / (po * (1 + s)) * g; r.F = wc * g + wu;
-    const cc = q2 * (1 - s) * (1 - fd) * (1 - ft) / (T * (1 + s));
-    r.pdAt = rr => (I * (1 + rr) + wu) / cc;
-  } else {
-    r.unit = 'KRW';
-    const kC = po * T;
-    const q0 = I / pd, qS = I / (pd * (1 + s)), q1 = qS * (1 - fd);
-    const s1 = (q0 - qS) * kC, f1 = qS * fd * kC; r.c.slip += s1; r.c.feeD = f1;
-    const q2 = q1 - wc; r.c.wdC = wc * kC;
-    if (q2 <= 0) { r.ok = false; r.err = '코인 출금 수수료가 매수 수량보다 큽니다.'; }
-    const uG = q2 * po, uS = uG * (1 - s), u1 = uS * (1 - fo);
-    const s3 = (uG - uS) * T, f3 = uS * fo * T; r.c.slip += s3; r.c.feeO = f3;
-    const u2 = u1 - wu; r.c.wdU = wu * T;
-    if (u2 <= 0 && r.ok) { r.ok = false; r.err = '테더 출금 수수료가 회수 수량보다 큽니다.'; }
-    const kG = u2 * T, kS = kG * (1 - s), k1 = kS * (1 - ft);
-    const s5 = kG - kS, f5 = kS * ft; r.c.slip += s5; r.c.feeT = f5;
-    r.final = k1; r.gross = I * po * T / pd;
-    r.steps = [
-      {h:[q1, p.coin], c:[['매수 수수료', qS * fd, p.coin, f1], ['슬리피지', q0 - qS, p.coin, s1]], px:`체결가 ${won(pd * (1 + s))}`},
-      {h:[q2, p.coin], c:[['출금 수수료', wc, p.coin, wc * kC]], rk:'전송 중 코인 가격 변동 위험 구간'},
-      {h:[u1, 'USDT'], c:[['매도 수수료', uS * fo, 'USDT', f3], ['슬리피지', uG - uS, 'USDT', s3]], px:`체결가 ${nfx(po * (1 - s), poDp(po))} USDT`},
-      {h:[u2, 'USDT'], c:[['출금 수수료', wu, 'USDT', wu * T]], rk:'전송 중 국내 테더 가격 변동 위험'},
-      {h:[k1, 'KRW'], c:[['매도 수수료', f5, 'KRW', f5], ['슬리피지', s5, 'KRW', s5]], px:`체결가 ${nf(T * (1 - s), 2)}원`}];
-    const A = po * (1 - s) * (1 - fo), B = T * (1 - s) * (1 - ft);
-    r.m = (1 - fd) * A * B / (pd * (1 + s)); r.F = wc * A * B + wu * B;
-    r.pdAt = rr => { const Q1 = (I * (1 + rr) / B + wu) / A + wc; return I * (1 - fd) / ((1 + s) * Q1); };
-  }
-  r.profit = r.final - I; r.ret = r.final / I - 1; r.grossProfit = r.gross - I; r.grossRet = r.gross / I - 1;
-  r.cost = r.gross - r.final; r.costPct = r.cost / I;
-  const at = rr => { const x = r.pdAt(rr); return {gen: x / (po * uu * fx) - 1, real: x / (po * T) - 1, pd: x}; };
-  r.be = at(0); r.tg = at(p.tgt || 0);
-  r.toKRW = v => dir === 'fwd' ? v * T : v;
-  r.toUSDT = v => dir === 'fwd' ? v : v / T;
-  return r;
-}
-
 function params() {
   const T = num('tether'), a = num('amt');
   const p = {dir:S.dir, coin:S.coin, fx:num('fx'), T, uu:num('uu'), po:num('po'), pd:num('pd'),
@@ -642,7 +607,7 @@ const TIPS = {
   exsel:'<b>거래소 선택</b><br>국내(원화 시장)와 해외(USDT 시장) 거래소를 고르면 그 조합의 시세로 계산합니다. 아래 \'거래소별 비교\'에서 6개 조합을 한 번에 볼 수 있습니다.',
   coin:'<b>코인 종목</b><br>심볼(예: BTC, XRP)을 입력하거나 고르세요. 실시간 모드에서는 두 거래소에 모두 상장된 종목만 시세가 채워집니다.',
   basis:'<b>현재가 vs 호가</b><br>현재가는 마지막 체결 가격입니다. 실제로는 살 때 매도 1호가(ask), 팔 때 매수 1호가(bid)에 체결되므로 호가 기준이 더 현실적입니다. 호가 기준을 고르면 방향에 맞춰 사는 쪽은 ask, 파는 쪽은 bid를 씁니다.',
-  fx:'<b>원·달러 환율</b><br>은행 고시 매매기준율처럼 1달러의 원화 값입니다. <b>일반 김프와 테더 김프 표시에만</b> 쓰이고, 실질 김프와 순수익률에는 영향이 없습니다.',
+  fx:'<b>원·달러 환율</b><br>은행 고시 매매기준율처럼 1달러의 원화 값입니다. <b>일반 김프와 테더 김프 표시에만</b> 쓰이고, 실질 김프와 순수익률에는 영향이 없습니다. 무료 환율 소스는 대부분 하루 1회 갱신이라 정확한 값이 필요하면 은행 고시 환율을 직접 넣으세요.',
   tether:'<b>국내 테더 가격</b><br>국내 원화 시장의 USDT 가격. 해외로 돈을 되돌릴 때 실제로 사야 하는 가격이라 실질 수익을 결정합니다.',
   po:'<b>해외 코인 가격 (USDT)</b><br>해외 거래소 USDT 마켓 가격. 김프 거래에서는 사는 가격, 역프 거래에서는 파는 가격입니다.',
   pd:'<b>국내 코인 가격 (원)</b><br>국내 원화 마켓 가격. 김프 거래에서는 파는 가격, 역프 거래에서는 사는 가격입니다.',
@@ -685,133 +650,182 @@ document.addEventListener('mouseout', e => { const b = e.target.closest('.q'); i
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 addEventListener('scroll', () => { if (tipFor && Math.abs(scrollY - tipY) > 40) hideTip(); }, {passive:true});
 
-/* ---------- 실시간 시세 ---------- */
-async function getJ(url, ms = 9000) {
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
-  try {
-    const r = await fetch(url, {signal:c.signal, cache:'no-store'});
-    if (!r.ok) throw new Error(r.status === 429 ? '요청 제한(429)' : 'HTTP ' + r.status);
-    return await r.json();
-  } catch (e) {
-    throw new Error(e.name === 'AbortError' ? '시간 초과' : /fetch|network|load/i.test(e.message) ? '연결 차단' : e.message);
-  } finally { clearTimeout(t); }
+/* ---------- 네트워크 ---------- */
+async function getJ(url, ms = 8000, tries = 2) {
+  for (let i = 0; ; i++) {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+    let r;
+    try { r = await fetch(url, {signal:c.signal, cache:'no-store'}); }
+    catch (e) { clearTimeout(t); throw new Error(e.name === 'AbortError' ? '시간 초과' : '연결 차단'); }
+    clearTimeout(t);
+    if (r.status === 429 && i + 1 < tries) { await sleep(1100); continue; }
+    if (!r.ok) { const e = new Error(r.status === 429 ? '요청 제한(429)' : 'HTTP ' + r.status); e.status = r.status; throw e; }
+    let j; try { j = await r.json(); } catch (e) { throw new Error('응답 형식 오류'); }
+    if (j && !Array.isArray(j) && j.error && (j.error.name === 404 || /not found/i.test(j.error.message || ''))) { const e = new Error('HTTP 404'); e.status = 404; throw e; }
+    return j;
+  }
 }
-const FETCH = {
+async function firstOk(urls, ms) { let err; for (const u of urls) { try { return await getJ(u, ms); } catch (e) { err = e; if (e.status === 400 || e.status === 404) throw e; } } throw err; }
+const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
+const BIN = ['https://data-api.binance.vision', 'https://api.binance.com'];
+const BYB = ['https://api.bybit.com', 'https://api.bytick.com'];
+const KRWB = {upbit:'https://api.upbit.com', bithumb:'https://api.bithumb.com'};
+const unlisted = (ex, coin) => !!(L.m[ex] && !L.m[ex][coin]);
+
+/* 선택 코인 + 테더 시세 (작은 요청, 15초마다) */
+async function krwQ(ex, coin) {
+  const get = async syms => {
+    const mk = uniq(syms.map(s => 'KRW-' + s)).join(',');
+    const [t, b] = await Promise.all([getJ(KRWB[ex] + '/v1/ticker?markets=' + mk), getJ(KRWB[ex] + '/v1/orderbook?markets=' + mk).catch(() => null)]);
+    const d = {};
+    for (const x of Array.isArray(t) ? t : []) if (x && x.market && +x.trade_price > 0) d[x.market.slice(4)] = {last:+x.trade_price};
+    for (const x of Array.isArray(b) ? b : []) { const u = x.orderbook_units && x.orderbook_units[0], k = x.market && x.market.slice(4); if (u && d[k]) { d[k].bid = +u.bid_price || undefined; d[k].ask = +u.ask_price || undefined; } }
+    return d;
+  };
+  if (coin === 'USDT' || unlisted(ex, coin)) return {d:await get(['USDT']), nl:coin !== 'USDT'};
+  try { const d = await get([coin, 'USDT']); return {d, nl:!d[coin]}; }
+  catch (e) { if (e.status === 404 || e.status === 400) return {d:await get(['USDT']), nl:true}; throw e; }
+}
+const QF = {
+  upbit: c => krwQ('upbit', c),
+  bithumb: c => krwQ('bithumb', c),
+  async binance(c) {
+    if (unlisted('binance', c)) return {d:{}, nl:true};
+    try { const x = await firstOk(BIN.map(b => b + '/api/v3/ticker/24hr?symbol=' + c + 'USDT'));
+      return {d:{[c]:{last:+x.lastPrice, bid:+x.bidPrice || undefined, ask:+x.askPrice || undefined}}}; }
+    catch (e) { if (e.status === 400) return {d:{}, nl:true}; throw e; }
+  },
+  async okx(c) {
+    if (unlisted('okx', c)) return {d:{}, nl:true};
+    const j = await getJ('https://www.okx.com/api/v5/market/ticker?instId=' + c + '-USDT');
+    const x = j && j.code === '0' && j.data && j.data[0];
+    return x && +x.last > 0 ? {d:{[c]:{last:+x.last, bid:+x.bidPx || undefined, ask:+x.askPx || undefined}}} : {d:{}, nl:true};
+  },
+  async bybit(c) {
+    if (unlisted('bybit', c)) return {d:{}, nl:true};
+    const j = await firstOk(BYB.map(b => b + '/v5/market/tickers?category=spot&symbol=' + c + 'USDT'));
+    const x = j && j.retCode === 0 && j.result && j.result.list && j.result.list[0];
+    return x && +x.lastPrice > 0 ? {d:{[c]:{last:+x.lastPrice, bid:+x.bid1Price || undefined, ask:+x.ask1Price || undefined}}} : {d:{}, nl:true};
+  }
+};
+/* 거래소 전체 시세 (순위·상장 여부용, 3분마다 · 순위가 화면에 보일 때만) */
+const MF = {
   async upbit() {
     let a;
     try { a = await getJ('https://api.upbit.com/v1/ticker/all?quote_currencies=KRW'); }
-    catch (e) {
-      const mk = await getJ('https://api.upbit.com/v1/market/all');
-      a = await getJ('https://api.upbit.com/v1/ticker?markets=' + mk.filter(x => /^KRW-/.test(x.market)).map(x => x.market).join(','));
-    }
-    const m = {};
-    for (const x of a) if (x && /^KRW-/.test(x.market)) m[x.market.slice(4)] = {last:+x.trade_price, vol:+x.acc_trade_price_24h};
+    catch (e) { const mk = await getJ('https://api.upbit.com/v1/market/all'); a = await getJ('https://api.upbit.com/v1/ticker?markets=' + mk.filter(x => /^KRW-/.test(x.market)).map(x => x.market).join(',')); }
+    const m = {}; for (const x of a) if (x && /^KRW-/.test(x.market) && +x.trade_price > 0) m[x.market.slice(4)] = {last:+x.trade_price, vol:+x.acc_trade_price_24h};
     return m;
-  },
-  async ubook(coin) {
-    const mk = ['KRW-' + coin, 'KRW-USDT'].filter((v, i, s) => s.indexOf(v) === i);
-    const a = await getJ('https://api.upbit.com/v1/orderbook?markets=' + mk.map(encodeURIComponent).join(','));
-    const o = {};
-    for (const x of a) { const u = x.orderbook_units && x.orderbook_units[0]; if (u) o[x.market.slice(4)] = {bid:+u.bid_price, ask:+u.ask_price}; }
-    return o;
   },
   async bithumb() {
-    const [t, b] = await Promise.all([getJ('https://api.bithumb.com/public/ticker/ALL_KRW'), getJ('https://api.bithumb.com/public/orderbook/ALL_KRW?count=1').catch(() => null)]);
-    const m = {};
-    for (const [k, v] of Object.entries(t.data || {})) if (v && typeof v === 'object' && v.closing_price) m[k] = {last:+v.closing_price, vol:+v.acc_trade_value_24H};
-    if (b && b.data) for (const [k, v] of Object.entries(b.data)) if (m[k] && v && v.bids) { m[k].bid = +((v.bids[0] || {}).price) || undefined; m[k].ask = +((v.asks[0] || {}).price) || undefined; }
+    const t = await getJ('https://api.bithumb.com/public/ticker/ALL_KRW'); const m = {};
+    for (const [k, v] of Object.entries(t.data || {})) if (v && typeof v === 'object' && +v.closing_price > 0) m[k] = {last:+v.closing_price, vol:+v.acc_trade_value_24H};
     return m;
   },
-  async bst() {
-    const j = await getJ('https://api.bithumb.com/public/assetsstatus/multichain/ALL'); const o = {};
-    for (const x of j.data || []) (o[x.currency] = o[x.currency] || []).push({net:x.net_type, dep:+x.deposit_status === 1, wd:+x.withdrawal_status === 1});
-    return o;
-  },
   async binance() {
-    let err;
-    for (const b of ['https://api.binance.com', 'https://data-api.binance.vision']) {
-      try {
-        const [pr, bk] = await Promise.all([getJ(b + '/api/v3/ticker/price'), getJ(b + '/api/v3/ticker/bookTicker')]);
-        const m = {};
-        for (const x of pr) if (/USDT$/.test(x.symbol)) m[x.symbol.slice(0, -4)] = {last:+x.price};
-        for (const x of bk) { const k = /USDT$/.test(x.symbol) && x.symbol.slice(0, -4); if (k && m[k]) { m[k].bid = +x.bidPrice || undefined; m[k].ask = +x.askPrice || undefined; } }
-        for (const k in m) if (!(m[k].last > 0)) delete m[k];
-        return m;
-      } catch (e) { err = e; }
-    }
-    throw err;
+    const a = await firstOk(BIN.map(b => b + '/api/v3/ticker/price'), 10000); const m = {};
+    for (const x of a) if (/USDT$/.test(x.symbol) && +x.price > 0) m[x.symbol.slice(0, -4)] = {last:+x.price};
+    return m;
   },
   async okx() {
-    const j = await getJ('https://www.okx.com/api/v5/market/tickers?instType=SPOT'); const m = {};
-    for (const x of j.data || []) if (/-USDT$/.test(x.instId) && +x.last > 0) m[x.instId.slice(0, -5)] = {last:+x.last, bid:+x.bidPx || undefined, ask:+x.askPx || undefined};
+    const j = await getJ('https://www.okx.com/api/v5/market/tickers?instType=SPOT', 10000); const m = {};
+    for (const x of j.data || []) if (/-USDT$/.test(x.instId) && +x.last > 0) m[x.instId.slice(0, -5)] = {last:+x.last};
     return m;
   },
   async bybit() {
-    let j, err;
-    for (const b of ['https://api.bybit.com', 'https://api.bytick.com']) { try { j = await getJ(b + '/v5/market/tickers?category=spot'); break; } catch (e) { err = e; } }
-    if (!j) throw err;
-    const m = {};
-    for (const x of (j.result && j.result.list) || []) if (/USDT$/.test(x.symbol) && +x.lastPrice > 0) m[x.symbol.slice(0, -4)] = {last:+x.lastPrice, bid:+x.bid1Price || undefined, ask:+x.ask1Price || undefined};
+    const j = await firstOk(BYB.map(b => b + '/v5/market/tickers?category=spot'), 10000); const m = {};
+    for (const x of (j.result && j.result.list) || []) if (/USDT$/.test(x.symbol) && +x.lastPrice > 0) m[x.symbol.slice(0, -4)] = {last:+x.lastPrice};
     return m;
-  },
-  async fx() {
-    try {
-      const j = await getJ('https://quotation-api-cdn.dunamu.com/v1/forex/recent?codes=FRX.KRWUSD'); const x = j && j[0];
-      if (x && x.basePrice > 0) return {rate:+x.basePrice, src:'두나무·하나은행', at:x.timestamp || Date.now(), daily:false};
-    } catch (e) {}
-    try {
-      const j = await getJ('https://open.er-api.com/v6/latest/USD');
-      if (j && j.rates && j.rates.KRW) return {rate:+j.rates.KRW, src:'ExchangeRate-API·일 1회', at:(j.time_last_update_unix || 0) * 1000, daily:true};
-    } catch (e) {}
-    const j = await getJ('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW');
-    if (j && j.rates && j.rates.KRW) return {rate:+j.rates.KRW, src:'ECB·일 1회', at:Date.parse(j.date), daily:true};
-    throw new Error('환율 없음');
   }
 };
-const tm = t => t ? new Date(t).toLocaleTimeString('ko-KR', {hour12:false}) : '';
-let busy = false;
-async function refresh(unlock) {
-  if (busy) return; busy = true; const wasLive = S.live;
-  $('btnLive').disabled = true; $('btnLive').textContent = '불러오는 중…';
-  $('badge').className = 'badge load'; $('badge').textContent = '실시간 불러오는 중';
-  const jobs = {upbit:FETCH.upbit(), bithumb:FETCH.bithumb(), binance:FETCH.binance(), okx:FETCH.okx(), bybit:FETCH.bybit(), fx:FETCH.fx(), bst:FETCH.bst(), ub:FETCH.ubook(S.coin)};
-  const ks = Object.keys(jobs); const rs = await Promise.allSettled(Object.values(jobs));
+async function bstF() {
+  const j = await getJ('https://api.bithumb.com/public/assetsstatus/multichain/ALL'); const o = {};
+  for (const x of j.data || []) (o[x.currency] = o[x.currency] || []).push({net:x.net_type, dep:+x.deposit_status === 1, wd:+x.withdrawal_status === 1});
+  return o;
+}
+/* 환율: 모든 소스를 동시에 부르고, 실시간 소스가 있으면 그것을, 없으면 가장 최근 값을 쓴다 */
+const FXS = [
+  ['두나무·하나은행', false, async () => { const j = await getJ('https://quotation-api-cdn.dunamu.com/v1/forex/recent?codes=FRX.KRWUSD', 6000, 1); const x = j && j[0]; return {rate:+(x && x.basePrice), at:(x && x.timestamp) || Date.now()}; }],
+  ['ExchangeRate-API', true, async () => { const j = await getJ('https://open.er-api.com/v6/latest/USD', 6000, 1); return {rate:+(j.rates && j.rates.KRW), at:(j.time_last_update_unix || 0) * 1000}; }],
+  ['ECB(Frankfurter)', true, async () => { const j = await getJ('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW', 6000, 1); return {rate:+(j.rates && j.rates.KRW), at:Date.parse(j.date + 'T15:00:00Z')}; }],
+  ['currency-api', true, async () => { const j = await getJ('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json', 6000, 1); return {rate:+(j.usd && j.usd.krw), at:Date.parse(j.date + 'T00:00:00Z')}; }]
+];
+async function fxF() {
+  const rs = await Promise.allSettled(FXS.map(s => s[2]()));
+  const ok = rs.map((r, i) => r.status === 'fulfilled' && r.value.rate > 500 && r.value.rate < 5000 ? Object.assign({}, r.value, {src:FXS[i][0], daily:FXS[i][1]}) : null).filter(Boolean);
+  if (!ok.length) throw new Error('환율 소스 모두 실패');
+  return ok.find(x => !x.daily) || ok.sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+}
+
+let qBusy = false, mBusy = false, aBusy = false;
+async function refreshQuotes() {
+  if (qBusy) return; qBusy = true;
+  const coin = S.coin, ks = Object.keys(QF);
+  const rs = await Promise.allSettled(ks.map(k => QF[k](coin)));
+  qBusy = false;
+  if (coin !== S.coin) return refreshQuotes();
+  const now = Date.now();
   rs.forEach((r, i) => {
-    const k = ks[i];
-    if (r.status === 'fulfilled') { L.err[k] = ''; L.t[k] = Date.now(); if (k === 'fx') L.fx = r.value; else if (k === 'bst') L.bst = r.value; else if (k === 'ub') L.ub = {coin:S.coin, o:r.value}; else L.m[k] = r.value; }
-    else L.err[k] = (r.reason && r.reason.message) || '실패';
+    const k = ks[i], prev = L.Q[k] && L.Q[k].coin === coin ? L.Q[k] : null, msg = (r.reason && r.reason.message) || '실패';
+    if (r.status === 'fulfilled') { L.Q[k] = {coin, d:r.value.d, nl:!!r.value.nl, at:now, err:''}; L.ok[k] = now; }
+    /* 바이낸스는 없는 심볼에 CORS 헤더 없는 400을 돌려줘 브라우저에선 '연결 차단'으로 보인다. 5분 안에 정상 응답이 있었다면 미상장으로 추정 */
+    else if (k === 'binance' && msg === '연결 차단' && !(prev && prev.at && !prev.nl) && now - (L.ok[k] || 0) < 300000) L.Q[k] = {coin, d:{}, nl:true, guess:true, at:now, err:''};
+    else L.Q[k] = {coin, d:prev ? prev.d : {}, nl:prev ? prev.nl : false, guess:prev ? prev.guess : false, at:prev ? prev.at : 0, err:msg};
   });
-  mergeUB(); L.at = Date.now(); busy = false; S.note = '';
-  const any = DOMS.concat(OVSS).some(k => L.m[k]);
-  $('btnLive').disabled = false;
-  if (!any) {
+  fixNL(); L.at = now;
+}
+/* 전체 목록에 없는 코인은 '연결 실패'가 아니라 '미상장'으로 본다 (일부 거래소는 오류 응답에 CORS 헤더가 없어 구분이 안 됨) */
+function fixNL() { for (const k of ALLX) { const x = L.Q[k]; if (x && !x.d[x.coin] && unlisted(k, x.coin) && (x.err || x.guess) && (OVSS.includes(k) || x.d.USDT)) { x.nl = true; x.guess = false; x.err = ''; x.at = x.at || Date.now(); } } }
+async function refreshMarkets() {
+  if (mBusy) return; mBusy = true;
+  const ks = Object.keys(MF);
+  const rs = await Promise.allSettled(ks.map(k => MF[k]()).concat(bstF()));
+  rs.forEach((r, i) => {
+    if (i === ks.length) { if (r.status === 'fulfilled') { L.bst = r.value; L.bstAt = Date.now(); L.bstErr = ''; } else L.bstErr = (r.reason && r.reason.message) || '실패'; return; }
+    const k = ks[i]; if (r.status === 'fulfilled') { L.m[k] = r.value; L.mErr[k] = ''; } else L.mErr[k] = (r.reason && r.reason.message) || '실패';
+  });
+  if (ks.some(k => L.mErr[k] === '')) L.mAt = Date.now();
+  fixNL(); mBusy = false;
+}
+async function refreshFx() { try { L.fx = await fxF(); L.fxErr = ''; } catch (e) { L.fxErr = e.message; } }
+const hasData = ex => !!((L.Q[ex] && L.Q[ex].at) || L.m[ex]);
+
+async function refreshAll(unlock) {
+  if (aBusy) return; aBusy = true;
+  $('btnLive').disabled = true; $('btnLive').textContent = '불러오는 중…';
+  if (!S.live) { $('badge').className = 'badge load'; $('badge').textContent = '실시간 불러오는 중'; }
+  await Promise.all([refreshQuotes(), refreshMarkets(), refreshFx()]);
+  aBusy = false; $('btnLive').disabled = false;
+  S.note = '';
+  if (!ALLX.some(hasData)) {
     S.live = false; $('btnLive').textContent = '실시간 시세 불러오기';
-    S.note = `실시간 시세를 불러오지 못했습니다 (${L.err.upbit || '연결 실패'}). 이 환경에서 거래소 API 호출이 막혀 있을 수 있습니다. ${wasLive ? '마지막으로 받은 값' : '예시값'}이나 직접 입력한 값으로 계산합니다.`;
+    const e = (L.Q.upbit && L.Q.upbit.err) || L.mErr.upbit || '연결 실패';
+    S.note = `실시간 시세를 불러오지 못했습니다 (${e}). 네트워크가 막혀 있거나 claude.ai 미리보기처럼 외부 호출이 차단된 곳에서는 예시값·직접 입력으로만 계산됩니다.`;
     recalc(); renderRank(); return;
   }
   S.live = true; $('btnLive').textContent = '시세 새로고침';
   for (const [list, key, sel] of [[OVSS, 'ovs', 'selOvs'], [DOMS, 'dom', 'selDom']]) {
-    if (!L.m[S[key]]) { const alt = list.find(k => L.m[k]); if (alt) { S.note += `${EXN[S[key]]} 시세를 못 불러와(${L.err[S[key]] || '실패'}) ${EXN[alt]}로 바꿨습니다. `; S[key] = alt; $(sel).value = alt; } }
+    if (!hasData(S[key])) { const alt = list.find(hasData); if (alt) { S.note += `${EXN[S[key]]} 시세를 못 불러와 ${EXN[alt]}로 바꿨습니다. `; S[key] = alt; $(sel).value = alt; } }
   }
-  if (unlock || !wasLive) for (const id of ['fx', 'tether', 'po', 'pd']) if (S.src[id] === 'man' && unlock) S.src[id] = 'live';
-  applyLive(); updateCoinList(); renderAll(); renderMarket();
+  if (unlock) for (const id of ['fx', 'tether', 'po', 'pd']) if (S.src[id] === 'man') S.src[id] = 'live';
+  applyLive(); updateCoinList(); recalc(); renderRank();
 }
-function mergeUB() {
-  if (!L.ub || !L.m.upbit) return;
-  for (const [k, v] of Object.entries(L.ub.o)) if (L.m.upbit[k]) Object.assign(L.m.upbit[k], v);
-}
-async function refreshBook() {
-  if (!S.live) return;
-  try { L.ub = {coin:S.coin, o:await FETCH.ubook(S.coin)}; L.err.ub = ''; mergeUB(); } catch (e) { L.err.ub = e.message; }
-  applyLive(); recalc(); renderMarket();
-}
-const q = (ex, sym) => L.m[ex] && L.m[ex][sym];
-const sides = (dir = S.dir) => dir === 'fwd' ? {pd:'bid', po:'ask', t:'ask'} : {pd:'ask', po:'bid', t:'bid'};
+async function tickQuotes() { await refreshQuotes(); applyLive(); recalc(); }
+
+/* 선택 코인은 15초 시세(Q)를, 없으면 전체 시세(m)를 쓴다 */
+function qd(ex, sym) { const x = L.Q[ex]; if (x && x.coin === S.coin && x.at && x.d[sym]) return x.d[sym]; return L.m[ex] && L.m[ex][sym]; }
+const sides = () => S.dir === 'fwd' ? {pd:'bid', po:'ask', t:'ask'} : {pd:'ask', po:'bid', t:'bid'};
 function px(o, side) { if (!o) return NaN; if (S.basis === 'book' && o[side] > 0) return o[side]; return o.last; }
 function liveVals(dom = S.dom, ovs = S.ovs, coin = S.coin) {
-  const sd = sides(), d = q(dom, coin), o = q(ovs, coin), t = q(dom, 'USDT');
+  const sd = sides(), d = qd(dom, coin), o = qd(ovs, coin), t = qd(dom, 'USDT');
   return {pd:px(d, sd.pd), po:px(o, sd.po), T:px(t, sd.t), fx:L.fx ? L.fx.rate : NaN,
     book:{pd:!!(d && d[sd.pd] > 0), po:!!(o && o[sd.po] > 0), tether:!!(t && t[sd.t] > 0)}};
+}
+function why(ex, what) {
+  const x = L.Q[ex];
+  if (x && x.coin === S.coin) { if (x.nl && what !== 'USDT') return EXN[ex] + ' ' + S.coin + (x.guess ? ' 미상장(추정)' : ' 미상장'); if (x.err && !x.at) return EXN[ex] + ' 연결 실패'; }
+  if (!hasData(ex)) return EXN[ex] + ' 연결 실패';
+  return EXN[ex] + ' ' + (what || S.coin) + ' 시세 없음';
 }
 function applyLive() {
   if (!S.live) return;
@@ -838,51 +852,65 @@ function exampleFill(onlyCoin) {
 }
 
 /* ---------- 렌더: 시세 패널 ---------- */
+function chip(k) {
+  const x = L.Q[k], name = EXN[k];
+  if (x && x.coin === S.coin) {
+    if (x.at && !x.err) return `<span class="src ok" data-at="${x.at}" data-stale="1">● ${name}${x.nl ? ' · ' + esc(S.coin) + (x.guess ? ' 미상장(추정)' : ' 미상장') : ''} <i class="age"></i></span>`;
+    if (x.at) return `<span class="src stale" data-at="${x.at}">⚠ ${name} 이전 값 <i class="age"></i></span>`;
+    return `<span class="src fail">✕ ${name} ${esc(x.err)}</span>`;
+  }
+  if (L.m[k]) return `<span class="src ok" data-at="${L.mAt}">● ${name} <i class="age"></i></span>`;
+  return `<span class="src fail">✕ ${name} ${esc(L.mErr[k] || '대기')}</span>`;
+}
 function renderMarket() {
-  const lab = {upbit:'업비트', bithumb:'빗썸', binance:'바이낸스', okx:'OKX', bybit:'바이비트', fx:'환율'};
   const note = S.note ? `<span class="src" style="color:var(--amb)">${esc(S.note)}</span>` : '';
-  if (!S.live) { $('srcs').innerHTML = note || '<span class="src">예시 데이터 사용 중 · 실시간 시세를 불러오면 여기서 거래소별 연결 상태를 보여 줍니다</span>'; }
-  else $('srcs').innerHTML = Object.keys(lab).map(k => {
-    const e = L.err[k], ok = !e && (k === 'fx' ? L.fx : L.m[k]);
-    return `<span class="src ${ok ? 'ok' : 'fail'}">${ok ? '●' : '✕'} ${lab[k]} ${ok ? tm(L.t[k]) : esc(e || '대기')}</span>`;
-  }).join('') + (L.fx && L.fx.daily ? '<span class="src" style="color:var(--amb)">환율이 일 1회 갱신 값 → 일반·테더 김프 오차 가능</span>' : '') + note;
+  if (!S.live) $('srcs').innerHTML = note || '<span class="src">예시 데이터 사용 중 · 실시간 시세를 불러오면 거래소별 연결 상태를 여기서 보여 줍니다</span>';
+  else $('srcs').innerHTML = ALLX.map(chip).join('')
+    + (L.fx ? `<span class="src ${L.fx.daily ? 'stale' : 'ok'}">환율 ${esc(L.fx.src)} · ${L.fx.daily ? dt(L.fx.at) + ' 기준(일 1회)' : '실시간'}</span>` : `<span class="src fail">✕ 환율 ${esc(L.fxErr || '대기')}</span>`)
+    + note;
+  tickAges();
   const T = num('tether'), fx = num('fx'), uu = num('uu');
   const g = T / (uu * fx) - 1;
   $('miniTet').innerHTML = Number.isFinite(g) ? `<span>테더 김프 <b class="${cls(g)}">${pct(g)}</b></span><span>테더 ${nf(T, T >= 100 ? 1 : 2)}원 − 환율 ${nf(fx * uu, 1)}원 = <b>${sg(T - fx * uu)}${nf(Math.abs(T - fx * uu), 1)}원</b></span>` : '<span>환율과 테더 가격을 입력하면 테더 김프가 표시됩니다</span>';
   renderTags();
 }
+function tickAges() {
+  document.querySelectorAll('#srcs [data-at]').forEach(el => {
+    const t = +el.dataset.at, a = el.querySelector('.age'); if (a) a.textContent = ago(t);
+    if (el.dataset.stale) el.classList.toggle('stale', Date.now() - t > 60000);
+  });
+  if (S.live && $('badge').classList.contains('live')) $('badge').textContent = '실시간 데이터 · ' + ago(L.at);
+}
 const BOOKLBL = {fwd:{po:'살 때 ask', pd:'팔 때 bid', tether:'살 때 ask'}, rev:{po:'팔 때 bid', pd:'살 때 ask', tether:'팔 때 bid'}};
 function renderTags() {
   const T = {ex:'예시', man:'수동 입력', miss:'실시간 없음 · 직접 입력'};
   for (const id of ['fx', 'tether', 'po', 'pd']) {
-    const s = S.src[id]; let t = T[s];
+    const s = S.src[id]; let t = T[s], c = s;
     if (s === 'live') {
-      const who = id === 'fx' ? (L.fx ? L.fx.src : '') : id === 'po' ? EXN[S.ovs] : EXN[S.dom];
-      const bk = id !== 'fx' && S.basis === 'book' ? (S.book && S.book[id] ? ' · ' + BOOKLBL[S.dir][id] : ' · 호가 없음→현재가') : '';
-      t = '실시간 · ' + who + bk;
+      if (id === 'fx') t = L.fx ? L.fx.src + (L.fx.daily ? ' · ' + dt(L.fx.at) : ' · 실시간') : '';
+      else t = '실시간 · ' + (id === 'po' ? EXN[S.ovs] : EXN[S.dom]) + (S.basis === 'book' ? (S.book && S.book[id] ? ' · ' + BOOKLBL[S.dir][id] : ' · 호가 없음→현재가') : '');
     }
-    if (id === 'fx' && s === 'ex' && S.live) t = '예시값 · 실시간 환율 실패';
-    const el = $('t_' + id);
-    el.className = 'tag ' + (id === 'fx' && s === 'ex' && S.live ? 'miss' : s);
-    el.title = t;
+    if (s === 'miss' && S.live) t = (id === 'po' ? why(S.ovs) : id === 'tether' ? why(S.dom, 'USDT') : why(S.dom)) + ' · 직접 입력';
+    if (id === 'fx' && s === 'ex' && S.live) { t = '예시값 · 실시간 환율 실패'; c = 'miss'; }
+    const el = $('t_' + id); el.className = 'tag ' + c; el.title = t;
     el.innerHTML = esc(t) + (s === 'man' && S.live ? ` <button class="rl" type="button" data-f="${id}">↺ 실시간</button>` : '');
   }
   $('t_uu').className = 'tag'; $('t_uu').textContent = num('uu') === 1 ? '기본 가정 1.0000' : '수동 입력';
-  const c = EXD.coins[S.coin];
-  $('t_coin').className = 'tag ' + (S.live ? (q(S.dom, S.coin) && q(S.ovs, S.coin) ? 'live' : 'miss') : c ? '' : 'miss');
-  $('t_coin').textContent = S.live ? (q(S.dom, S.coin) && q(S.ovs, S.coin) ? '두 거래소 모두 상장' : '한쪽 거래소에 없음') : c ? '예시 데이터' : '예시 없음 · 직접 입력';
+  const c = EXD.coins[S.coin], both = qd(S.dom, S.coin) && qd(S.ovs, S.coin);
+  $('t_coin').className = 'tag ' + (S.live ? (both ? 'live' : 'miss') : c ? '' : 'miss');
+  $('t_coin').textContent = S.live ? (both ? '두 거래소 모두 상장' : (qd(S.dom, S.coin) ? EXN[S.ovs] : EXN[S.dom]) + '에 없음') : c ? '예시 데이터' : '예시 없음 · 직접 입력';
   const wk = S.dir + ':' + S.coin, wv = num('wdC');
   $('t_wdC').className = 'tag ' + (!(wv > 0) ? 'miss' : S.wd[wk] != null ? 'man' : '');
   $('t_wdC').textContent = !(wv > 0) ? '0 · 실제 값 입력 필요' : S.wd[wk] != null ? '입력값' : '예시값';
 }
 function renderBadge() {
   const v = Object.values(S.src);
-  const nL = v.filter(s => s === 'live').length, nE = v.filter(s => s === 'ex').length, nM = v.length - nL - nE;
+  const n = k => v.filter(s => s === k).length, nL = n('live'), nE = n('ex'), nM = n('man'), nX = n('miss');
   const b = $('badge');
-  if (nL === v.length) { b.className = 'badge live'; b.textContent = '실시간 데이터 ' + tm(L.at); }
+  if (nL === v.length) { b.className = 'badge live'; b.textContent = '실시간 데이터 · ' + ago(L.at); }
   else if (nE === v.length) { b.className = 'badge ex'; b.textContent = '예시 데이터'; }
-  else if (!nL && !nE) { b.className = 'badge man'; b.textContent = '수동 입력'; }
-  else { b.className = 'badge mix'; b.textContent = `혼합 · 실시간 ${nL} · 수동 ${nM} · 예시 ${nE}`; }
+  else if (nM === v.length) { b.className = 'badge man'; b.textContent = '수동 입력'; }
+  else { b.className = 'badge mix'; b.textContent = '혼합 · ' + [['실시간', nL], ['수동', nM], ['예시', nE], ['값 없음', nX]].filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join(' · '); }
 }
 
 /* ---------- 렌더: 결과 ---------- */
@@ -894,19 +922,21 @@ function recalc() {
   bad.forEach(id => $(id) && $(id).classList.add('bad'));
   renderLabels(); renderBadge(); renderMarket();
   if (bad.length) { R = null; renderEmpty(bad); renderSimple(); save(); return; }
-  R = run(p);
-  renderHero(R, p); renderMets(R, p); renderCosts(R, p); renderFlow(R, p); renderScen(p); renderFm(R, p);
+  R = C.run(p);
+  renderHero(R, p); renderMets(R, p); renderCosts(R); renderFlow(R); renderScen(p); renderFm(R, p);
   renderSimple(); renderMatrix(); renderWallet(); save();
 }
-function renderAll() { recalc(); renderRank(); }
 const NAMES = {fx:'환율', tether:'국내 테더 가격', uu:'USDT 달러 가치', po:'해외 코인 가격', pd:'국내 코인 가격', amt:'투자금액', feeO:'해외 수수료', feeD:'국내 수수료', feeT:'테더 수수료', slip:'슬리피지', wdC:'코인 출금 수수료', wdU:'테더 출금 수수료'};
 function renderEmpty(bad) {
   $('hero').className = 'card hero';
   $('hRet').textContent = '—'; $('hRet').className = 'big';
   $('hNet').textContent = '입력값을 확인하세요';
-  $('hExp').innerHTML = '비어 있거나 잘못된 칸: <b>' + bad.map(id => NAMES[id] || id).join(', ') + '</b>' + (S.src.po === 'miss' || S.src.pd === 'miss' || S.src.tether === 'miss' ? `<br>선택한 조합(${EXN[S.dom]} × ${EXN[S.ovs]})에 ${esc(S.coin)} 시세가 없습니다${L.err[S.ovs] ? ' — ' + EXN[S.ovs] + ' ' + esc(L.err[S.ovs]) : ''}${L.err[S.dom] ? ' — ' + EXN[S.dom] + ' ' + esc(L.err[S.dom]) : ''}. 다른 거래소 조합을 고르거나 가격을 직접 입력하세요.` : '');
+  const miss = [];
+  if (S.live && S.src.pd === 'miss') miss.push(why(S.dom)); if (S.live && S.src.po === 'miss') miss.push(why(S.ovs)); if (S.live && S.src.tether === 'miss') miss.push(why(S.dom, 'USDT'));
+  $('hExp').innerHTML = '비어 있거나 잘못된 칸: <b>' + bad.map(id => NAMES[id] || id).join(', ') + '</b>'
+    + (miss.length ? '<br>' + esc(uniq(miss).join(' · ')) + '. 아래 거래소별 비교에서 시세가 있는 조합을 누르거나 가격을 직접 입력하세요.' : (!S.live && (S.src.po === 'miss' || S.src.pd === 'miss') ? '<br>이 코인은 예시 데이터가 없습니다. 가격을 직접 입력하거나 실시간 시세를 불러오세요.' : ''));
   $('hFlags').innerHTML = ''; $('mets').innerHTML = ''; $('costs').innerHTML = ''; $('flowBox').innerHTML = ''; $('scBox').innerHTML = ''; $('fm').innerHTML = '';
-  $('mRet').textContent = '—'; $('mNet').textContent = '';
+  $('mRet').textContent = '—'; $('mRet').className = ''; $('mNet').textContent = '';
   renderMatrix(); renderWallet();
 }
 function renderLabels() {
@@ -980,7 +1010,8 @@ function renderCosts(r) {
   rows.push(`<div class="cb tot"><span>합계</span><span class="mut" style="font-weight:600;font-size:12px">고정 출금비 비중 ${nf(fixed / Math.max(r.cost, 1e-12) * 100, 0)}%</span><div class="v">${money(r.cost, u)}<small>${nf(r.costPct * 100, 3)}%</small></div></div>`);
   $('costs').innerHTML = rows.join('');
 }
-function renderFlow(r, p) {
+const fillTxt = s => s.fill ? '체결가 ' + (s.fillU === 'KRW' ? (s.fill < 10000 ? nf(s.fill, 2) + '원' : won(s.fill)) : nfx(s.fill, poDp(s.fill)) + ' USDT') : '';
+function renderFlow(r) {
   const f = r.dir === 'fwd';
   const T = f ? ['해외 거래소 코인 매수', '국내 거래소로 코인 전송', '국내 거래소 코인 매도', '원화로 테더 재매수', '해외 거래소로 테더 전송']
               : ['국내 거래소 코인 매수', '해외 거래소로 코인 전송', '해외 거래소 코인 매도', '국내 거래소로 테더 전송', '국내 거래소 테더 매도'];
@@ -988,7 +1019,7 @@ function renderFlow(r, p) {
               : [EXN[S.dom], EXN[S.dom] + ' → ' + EXN[S.ovs], EXN[S.ovs], EXN[S.ovs] + ' → ' + EXN[S.dom], EXN[S.dom]];
   const u = r.unit;
   const start = `<div class="st"><div class="n"><i>0</i>시작</div><div class="h">보유 자산</div><div class="hv">${f ? money(r.I, 'USDT') : money(r.I, 'KRW')}</div><div class="h">${f ? EXN[S.ovs] + ' 지갑' : EXN[S.dom] + ' 지갑'}</div></div>`;
-  const cards = r.steps.map((s, i) => `<div class="st"><div class="n"><i>${['①','②','③','④','⑤'][i]}</i>${T[i]}</div><div class="h">${esc(W[i])}${s.px ? ' · ' + esc(s.px) : ''}</div><div class="h">보유 자산</div><div class="hv">${money(s.h[0], s.h[1])}</div><ul>${s.c.map(c => `<li><span>${c[0]}</span><span>−${c[2] === 'KRW' ? won(c[1]) : c[2] === 'USDT' ? money(c[1], 'USDT') : money(c[1], c[2])}${c[2] !== u ? `<br><small class="mut">≈ ${money(c[3], u)}</small>` : ''}</span></li>`).join('')}</ul>${s.rk ? `<div class="rk">⚠ ${s.rk}</div>` : ''}</div>`);
+  const cards = r.steps.map((s, i) => `<div class="st"><div class="n"><i>${['①','②','③','④','⑤'][i]}</i>${T[i]}</div><div class="h">${esc(W[i])}${s.fill ? ' · ' + fillTxt(s) : ''}</div><div class="h">보유 자산</div><div class="hv">${money(s.h[0], s.h[1])}</div><ul>${s.c.map(c => `<li><span>${c[0]}</span><span>−${money(c[1], c[2])}${c[2] !== u ? `<br><small class="mut">≈ ${money(c[3], u)}</small>` : ''}</span></li>`).join('')}</ul>${s.rk ? `<div class="rk">⚠ ${s.rk}</div>` : ''}</div>`);
   const fin = `<div class="st fin"><div class="n"><i>⑥</i>최종 회수 · 순수익</div><div class="h">최종 회수</div><div class="hv">${money(r.final, u)}</div><ul><li><span>순수익</span><span><b class="${cls(r.profit)}">${money(r.profit, u, true)}</b></span></li><li><span>순수익률</span><span>${sp(r.ret)}</span></li><li><span>총 비용</span><span>−${money(r.cost, u)}</span></li></ul><div class="rk" style="color:var(--mut)">예상치 · 확정 수익 아님</div></div>`;
   $('flowBox').innerHTML = start + cards.join('') + fin;
   $('flowSub').textContent = `${f ? '김프' : '역프'} 거래 · ${S.coin} · 최초 ${f ? money(r.I, 'USDT') : won(r.I)} 기준. 각 단계의 보유 자산과 차감 비용(최종 자산 기준 환산 ≈)을 보여 줍니다.`;
@@ -998,34 +1029,34 @@ function renderFlow(r, p) {
 function db(v, mx) { const w = Math.min(50, Math.abs(v) / (mx || 1) * 50); return `<div class="db"><i class="${v >= 0 ? 'up' : 'dn'}" style="${v >= 0 ? 'left' : 'right'}:50%;width:${w.toFixed(1)}%"></i></div>`; }
 function tbl(head, rows, cl) { return `<div class="scroll"><table class="tbl ${cl || ''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`; }
 function renderScen(p) {
-  const f = p.dir === 'fwd', base = run(p), u = base.unit;
+  const f = p.dir === 'fwd', base = C.run(p), u = base.unit;
   let ctl = '', out = '';
   if (S.scen === 'amt') {
     const list = f ? [1000, 3000, 10000, 30000, 100000] : [1e6, 5e6, 1e7, 5e7, 1e8];
     if (!list.some(v => Math.abs(v - p.I) < 1e-6)) list.push(p.I);
     list.sort((a, b) => a - b);
-    const rs = list.map(I => ({I, r:run({...p, I})})); const mx = Math.max(...rs.map(x => Math.abs(x.r.ret)), 1e-9);
-    out = tbl(['투자금', '최종 회수', '순수익', '순수익률', '', '고정비 비중'], rs.map(({I, r}) => `<tr class="${Math.abs(I - p.I) < 1e-6 ? 'cur' : ''}"><td>${money(I, u)}</td><td>${money(r.final, u)}</td><td class="${cls(r.profit)}">${money(r.profit, u, true)}</td><td>${sp(r.ret)}</td><td style="width:22%">${db(r.ret, mx)}</td><td>${nf((r.c.wdC + r.c.wdU) / Math.max(r.cost, 1e-12) * 100, 0)}%</td></tr>`));
+    const rs = list.map(I => ({I, r:C.run({...p, I})})); const mx = Math.max(...rs.map(x => Math.abs(x.r.ret)), 1e-9);
+    out = tbl(['투자금', '최종 회수', '순수익', '순수익률', '', '고정비 비중'], rs.map(({I, r}) => `<tr class="${Math.abs(I - p.I) < 1e-6 ? 'cur' : ''}"><td>${money(I, u)}</td><td>${r.ok ? money(r.final, u) : '계산 불가'}</td><td class="${cls(r.profit)}">${money(r.profit, u, true)}</td><td>${sp(r.ret)}</td><td style="width:22%">${db(r.ret, mx)}</td><td>${nf((r.c.wdC + r.c.wdU) / Math.max(r.cost, 1e-12) * 100, 0)}%</td></tr>`));
     out += '<p class="note">출금 수수료는 금액과 상관없는 고정비라 투자금이 작을수록 수익률을 크게 깎습니다. 반대로 금액이 너무 크면 슬리피지가 입력값보다 커질 수 있습니다(이 표는 슬리피지 고정 가정).</p>';
   } else if (S.scen === 'kimp') {
     const ks = [-0.02, -0.01, 0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06];
     const cur = base.gen; if (!ks.some(k => Math.abs(k - cur) < 1e-4)) ks.push(cur);
     ks.sort((a, b) => a - b);
-    const rs = ks.map(k => { const pd = p.po * p.uu * p.fx * (1 + k); return {k, pd, r:run({...p, pd})}; });
+    const rs = ks.map(k => { const pd = p.po * p.uu * p.fx * (1 + k); return {k, pd, r:C.run({...p, pd})}; });
     const mx = Math.max(...rs.map(x => Math.abs(x.r.ret)), 1e-9);
     let beI = -1, bd = 1e9; rs.forEach((x, i) => { const d = Math.abs(x.k - base.be.gen); if (d < bd) { bd = d; beI = i; } });
     out = tbl(['일반 김프', '국내 코인가', '실질 김프', '순수익률', '', '순수익'], rs.map((x, i) => `<tr class="${Math.abs(x.k - cur) < 1e-4 ? 'cur' : i === beI ? 'be' : ''}"><td>${sp(x.k)}</td><td>${won(x.pd)}</td><td>${sp(x.r.real)}</td><td>${sp(x.r.ret)}</td><td style="width:22%">${db(x.r.ret, mx)}</td><td class="${cls(x.r.profit)}">${money(x.r.profit, u, true)}</td></tr>`));
     out += `<p class="note">환율·테더 가격·비용을 그대로 두고 국내 코인 가격만 바꾼 결과입니다. 손익분기 일반 김프는 <b>${pct(base.be.gen)}</b>${f ? ' 이상' : ' 이하'}입니다. 김프가 전송 중에 줄어들면 이 표의 위쪽 줄로 이동한다고 보면 됩니다.</p>`;
   } else if (S.scen === 'tet') {
     const ds = [-0.015, -0.01, -0.005, 0, 0.005, 0.01, 0.015];
-    const rs = ds.map(d => { const T = p.T * (1 + d); return {d, T, r:run({...p, T})}; });
+    const rs = ds.map(d => { const T = p.T * (1 + d); return {d, T, r:C.run({...p, T})}; });
     const mx = Math.max(...rs.map(x => Math.abs(x.r.ret)), 1e-9);
     out = tbl(['국내 테더', '테더 김프', '실질 김프', '순수익률', '', '순수익'], rs.map(x => `<tr class="${x.d === 0 ? 'cur' : ''}"><td>${nf(x.T, 1)}원</td><td>${sp(x.r.tet)}</td><td>${sp(x.r.real)}</td><td>${sp(x.r.ret)}</td><td style="width:22%">${db(x.r.ret, mx)}</td><td class="${cls(x.r.profit)}">${money(x.r.profit, u, true)}</td></tr>`));
     out += `<p class="note">국내 코인 가격은 그대로 두고 테더 가격만 바꿨습니다. ${f ? '김프 거래는 테더를 <b>사서</b> 돌아오므로 테더가 비쌀수록 손해입니다.' : '역프 거래는 테더를 <b>팔아</b> 원화로 돌아오므로 테더가 비쌀수록 이익입니다.'} 같은 일반 김프라도 테더 김프에 따라 결과가 크게 달라집니다.</p>`;
   } else if (S.scen === 'fx') {
     ctl = `<div class="seg" id="segFx" style="margin-bottom:12px"><button type="button" data-v="a" class="${S.fxMode === 'a' ? 'on' : ''}">국내 원화 가격 고정</button><button type="button" data-v="b" class="${S.fxMode === 'b' ? 'on' : ''}">테더만 환율 따라 움직임</button><button type="button" data-v="c" class="${S.fxMode === 'c' ? 'on' : ''}">코인·테더 모두 따라 움직임</button></div>`;
     const ds = [-0.03, -0.02, -0.01, 0, 0.01, 0.02, 0.03];
-    const rs = ds.map(d => { const fx = p.fx * (1 + d), T = S.fxMode === 'a' ? p.T : p.T * (1 + d), pd = S.fxMode === 'c' ? p.pd * (1 + d) : p.pd; return {d, fx, r:run({...p, fx, T, pd})}; });
+    const rs = ds.map(d => { const fx = p.fx * (1 + d), T = S.fxMode === 'a' ? p.T : p.T * (1 + d), pd = S.fxMode === 'c' ? p.pd * (1 + d) : p.pd; return {d, fx, r:C.run({...p, fx, T, pd})}; });
     const mx = Math.max(...rs.map(x => Math.abs(x.r.ret)), 1e-9);
     const span = Math.max(...rs.map(x => x.r.ret)) - Math.min(...rs.map(x => x.r.ret));
     out = tbl(['환율', '일반 김프', '테더 김프', '실질 김프', '순수익률', ''], rs.map(x => `<tr class="${x.d === 0 ? 'cur' : ''}"><td>${nf(x.fx, 1)}원</td><td>${sp(x.r.gen)}</td><td>${sp(x.r.tet)}</td><td>${sp(x.r.real)}</td><td>${sp(x.r.ret)}</td><td style="width:20%">${db(x.r.ret, mx)}</td></tr>`));
@@ -1036,13 +1067,14 @@ function renderScen(p) {
   } else if (S.scen === 'risk') {
     const xs = [-0.03, -0.02, -0.01, -0.005, 0, 0.005, 0.01, 0.02, 0.03];
     const ys = f ? [-0.02, -0.01, -0.005, 0, 0.005] : [-0.01, -0.005, 0, 0.005, 0.01];
-    const cell = (x, y) => f ? run({...p, pd:p.po * (1 + x) * p.T * (1 + base.real + y)}).ret : run({...p, po:p.po * (1 + x), T:p.T * (1 + y)}).ret;
+    const cell = (x, y) => f ? C.run({...p, pd:p.po * (1 + x) * p.T * (1 + base.real + y)}).ret : C.run({...p, po:p.po * (1 + x), T:p.T * (1 + y)}).ret;
     const col = v => { const a = Math.min(1, Math.abs(v) / 0.03) * 0.75 + 0.08; return v >= 0 ? `rgba(22,199,132,${a.toFixed(2)})` : `rgba(246,70,93,${a.toFixed(2)})`; };
     const head = [f ? '가격↓ 김프→' : '가격↓ 테더→'].concat(ys.map(y => f ? (y > 0 ? '+' : y < 0 ? '−' : '') + nf(Math.abs(y * 100), 1) + '%p' : pct(y, 1)));
     out = tbl(head, xs.map(x => `<tr${x === 0 ? ' class="cur"' : ''}><td>${pct(x, 1)}</td>${ys.map(y => { const v = cell(x, y); return `<td class="c" style="background:${col(v)}">${pct(v)}</td>`; }).join('')}</tr>`), 'hm');
-    out += `<p class="note">세로줄은 전송 중 코인 가격 변동, 가로줄은 ${f ? '실질 김프 변화(%p)' : '국내 테더 가격 변동(%)'}입니다. ${f ? '해외에서 산 코인이 국내 거래소에 도착하는 동안 코인 가격이 움직이거나(세로) 실질 김프가 줄어들면(가로) 순수익률이 이렇게 바뀝니다. 예를 들어 전송 중 코인이 1% 빠지면 김프가 그대로여도 순수익률이 약 1%p 줄어듭니다.' : '국내에서 산 코인을 해외로 보내는 동안 코인 가격이 움직이거나(세로), 테더를 국내로 들여오는 동안 국내 테더 가격이 바뀌면(가로) 순수익률이 이렇게 바뀝니다.'} 차익보다 전송 중 가격 변동이 훨씬 클 수 있다는 점이 핵심 위험입니다.</p>`;
+    out += `<p class="note">세로줄은 전송 중 코인 가격 변동, 가로줄은 ${f ? '실질 김프 변화(%p)' : '국내 테더 가격 변동(%)'}입니다. ${f ? '해외에서 산 코인이 국내 거래소에 도착하는 동안 코인 가격이 움직이거나 실질 김프가 줄어들면 순수익률이 이렇게 바뀝니다. 예를 들어 전송 중 코인이 1% 빠지면 김프가 그대로여도 순수익률이 약 1%p 줄어듭니다.' : '국내에서 산 코인을 해외로 보내는 동안 코인 가격이 움직이거나, 테더를 국내로 들여오는 동안 국내 테더 가격이 바뀌면 순수익률이 이렇게 바뀝니다.'} 차익보다 전송 중 가격 변동이 훨씬 클 수 있다는 점이 핵심 위험입니다.</p>`;
   } else if (S.scen === 'goal') {
-    ctl = `<div class="fg" style="max-width:520px;margin-bottom:12px"><div><div class="lb"><label for="tpAmt">목표 순수익</label></div><div class="iw"><input id="tpAmt" class="in num" inputmode="decimal" autocomplete="off" value="${esc($('tpAmt') ? $('tpAmt').value : (S.tpUnit === 'KRW' ? '1,000,000' : '500'))}"><span class="u">${S.tpUnit === 'KRW' ? '원' : 'USDT'}</span></div></div><div><div class="lb"><span class="lt">단위</span></div><div class="seg" id="segTp"><button type="button" data-v="USDT" class="${S.tpUnit === 'USDT' ? 'on' : ''}">USDT</button><button type="button" data-v="KRW" class="${S.tpUnit === 'KRW' ? 'on' : ''}">KRW</button></div></div></div>`;
+    const cur = $('tpAmt') ? $('tpAmt').value : (S.tpUnit === 'KRW' ? '1,000,000' : '500');
+    ctl = `<div class="fg" style="max-width:520px;margin-bottom:12px"><div><div class="lb"><label for="tpAmt">목표 순수익</label></div><div class="iw"><input id="tpAmt" class="in num" inputmode="decimal" autocomplete="off" value="${esc(cur)}"><span class="u">${S.tpUnit === 'KRW' ? '원' : 'USDT'}</span></div></div><div><div class="lb"><span class="lt">단위</span></div><div class="seg" id="segTp"><button type="button" data-v="USDT" class="${S.tpUnit === 'USDT' ? 'on' : ''}">USDT</button><button type="button" data-v="KRW" class="${S.tpUnit === 'KRW' ? 'on' : ''}">KRW</button></div></div></div>`;
     out = '<div id="goalOut"></div>';
   }
   if ($('scCtl').dataset.v !== S.scen + S.tpUnit + S.fxMode) {
@@ -1057,11 +1089,11 @@ function renderGoal() {
   const p = PP, r = R, f = p.dir === 'fwd', u = r.unit;
   const raw = num('tpAmt'); if (!(raw > 0)) { $('goalOut').innerHTML = '<p class="note">목표 순수익을 입력하세요.</p>'; return; }
   const P = S.tpUnit === u ? raw : (S.tpUnit === 'KRW' ? raw / p.T : raw * p.T);
-  const mm = r.m - 1;
-  const Ireq = mm > 0 ? (P + r.F) / mm : NaN;
-  const rr = P / p.I, need = run({...p, tgt:rr}).tg;
+  const Ireq = r.investFor(P);
+  const rr = P / p.I, need = C.run({...p, tgt:rr}).tg;
+  const ok = Number.isFinite(Ireq) && Ireq > 0;
   const items = [
-    ['현재 김프·비용으로 필요한 투자금', mm > 0 ? money(Ireq, u) : '<span class="dn">달성 불가</span>', mm > 0 ? (f ? '원화 약 ' + won(Ireq * p.T) : '테더 약 ' + money(Ireq / p.T, 'USDT')) : '비율 비용이 실질 김프보다 커서 투자금을 늘려도 손실'],
+    ['현재 김프·비용으로 필요한 투자금', ok ? money(Ireq, u) : '<span class="dn">달성 불가</span>', ok ? (f ? '원화 약 ' + won(Ireq * p.T) : '테더 약 ' + money(Ireq / p.T, 'USDT')) : '비율 비용이 실질 김프보다 커서 투자금을 늘려도 손실'],
     ['현재 투자금으로 필요한 코인 김프', pct(need.gen) + (f ? ' 이상' : ' 이하'), '실질 김프 ' + pct(need.real) + ' · 필요 순수익률 ' + pct(rr)],
     ['목표 순수익 (계산 단위)', money(P, u), S.tpUnit !== u ? '국내 테더 ' + nf(p.T, 1) + '원으로 환산' : '']
   ];
@@ -1072,13 +1104,13 @@ function renderGoal() {
 function renderSimple() {
   const k = num('sK') / 100, t = num('sT') / 100, a = num('sAmt'), c = nz('sCost') / 100, ub = S.sb === 'usdt';
   $('sT').disabled = ub; $('sT').style.opacity = ub ? .45 : 1;
-  if (!Number.isFinite(k) || (!ub && !Number.isFinite(t)) || !(a > 0) || (!ub && t <= -1)) { $('sOut').innerHTML = '<p class="note">코인 김프·테더 김프·투자금액을 입력하세요.</p>'; return; }
-  const real = ub ? k : (1 + k) / (1 + t) - 1;
+  if (!Number.isFinite(k) || (!ub && !Number.isFinite(t)) || !(a > 0) || (!ub && t <= -1) || k <= -1) { $('sOut').innerHTML = '<p class="note">코인 김프·테더 김프·투자금액을 입력하세요.</p>'; return; }
+  const real = C.simpleReal(k, t, S.sb);
   const fwdP = a * real, revR = 1 / (1 + real) - 1;
   const net = real - c;
   const formula = ub ? `입력한 ${pct(k)}는 이미 테더 가격 기준이라 테더 김프를 다시 빼지 않습니다 → 실질 김프 = <b>${pct(real)}</b>`
     : `((1 + ${nf(k * 100, 2)}%) ÷ (1 + ${nf(t * 100, 2)}%) − 1) × 100 = <b>${pct(real)}</b><br><span class="mut">단순 뺄셈(${nf(k * 100, 2)} − ${nf(t * 100, 2)} = ${nf((k - t) * 100, 2)}%)이 아니라 나눗셈입니다. 테더 프리미엄이 코인 가격 전체에 곱해져 있기 때문입니다.</span>`;
-  $('sOut').innerHTML = `<div class="k mut" style="font-size:13.5px;font-weight:700">실질 수익률 (수수료 차감 전, 김프 거래)</div>
+  $('sOut').innerHTML = `<div class="mut" style="font-size:13.5px;font-weight:700">실질 수익률 (수수료 차감 전, 김프 거래)</div>
     <div class="sbig ${cls(real)}">${pct(real)}</div>
     <div style="font-size:16px;font-weight:700;margin-top:4px">예상 수익 <span class="${cls(fwdP)}">${money(fwdP, 'USDT', true)}</span> <span class="mut" style="font-size:13px">/ ${money(a, 'USDT')} 투자</span></div>
     <div class="fx">${formula}</div>
@@ -1092,38 +1124,38 @@ function renderSimple() {
 /* ---------- 거래소별 비교 ---------- */
 function renderMatrix() {
   $('mxTitle').textContent = S.coin + ' · 실질 김프 (' + (S.basis === 'book' ? '호가 기준, ' + (S.dir === 'fwd' ? '해외 ask·국내 bid' : '해외 bid·국내 ask') : '현재가 기준') + ')';
-  if (!S.live || (!L.m.upbit && !L.m.bithumb)) {
+  if (!S.live) {
     $('mx').innerHTML = '<div class="na" style="min-height:120px">실시간 시세를 불러오면 업비트·빗썸 × 바이낸스·OKX·바이비트 6개 조합의 실질 김프를 한눈에 비교합니다.<br><button class="btn sm" type="button" data-act="live" style="margin-top:8px">실시간 시세 불러오기</button></div>';
     $('mxNote').textContent = ''; $('tet2').innerHTML = '<p class="note">실시간 시세를 불러오면 업비트·빗썸 테더 가격과 두 거래소 간 코인 가격 차이를 보여 줍니다.</p>';
     return;
   }
-  const uu = num('uu') || 1, fx = L.fx ? L.fx.rate : num('fx');
+  const uu = num('uu') || 1, fx = num('fx');
   const cells = {}; let best = null;
   for (const d of DOMS) for (const o of OVSS) {
     const v = liveVals(d, o, S.coin);
     if (v.pd > 0 && v.po > 0 && v.T > 0) {
       const real = v.pd / (v.po * v.T) - 1, gen = v.pd / (v.po * uu * fx) - 1; cells[d + o] = {real, gen};
       const sc = S.dir === 'fwd' ? real : -real; if (!best || sc > best.sc) best = {k:d + o, d, o, sc};
-    }
+    } else cells[d + o] = {na:!(v.pd > 0) ? why(d) : !(v.po > 0) ? why(o) : why(d, 'USDT')};
   }
   let h = '<div class="mx"><div></div>' + OVSS.map(o => `<div class="hd">${EXN[o]}</div>`).join('');
   for (const d of DOMS) {
     h += `<div class="hd">${EXN[d]}</div>`;
     for (const o of OVSS) {
       const c = cells[d + o];
-      h += c ? `<button class="cell${S.dom === d && S.ovs === o ? ' sel' : ''}${best && best.k === d + o ? ' best' : ''}" type="button" data-d="${d}" data-o="${o}"><b class="${cls(c.real)}">${pct(c.real)}</b><small>일반 ${pct(c.gen)}</small></button>`
-             : `<div class="na">${esc(L.err[o] ? EXN[o] + ' 연결 실패' : L.err[d] ? EXN[d] + ' 연결 실패' : '시세 없음')}</div>`;
+      h += !c.na ? `<button class="cell${S.dom === d && S.ovs === o ? ' sel' : ''}${best && best.k === d + o ? ' best' : ''}" type="button" data-d="${d}" data-o="${o}"><b class="${cls(c.real)}">${pct(c.real)}</b><small>일반 ${pct(c.gen)}</small></button>`
+                 : `<div class="na">${esc(c.na)}</div>`;
     }
   }
   $('mx').innerHTML = h + '</div>';
-  $('mxNote').innerHTML = (best ? `${S.dir === 'fwd' ? '김프 거래' : '역프 거래'}에 가장 유리한 조합: <b>${EXN[best.d]} × ${EXN[best.o]}</b> (수수료 전, 실질 김프 ${pct(cells[best.k].real)}). ` : '') + '거래소마다 수수료·출금비·지원 네트워크가 달라 순수익 순위는 다를 수 있습니다.';
-  const tu = q('upbit', 'USDT'), tb = q('bithumb', 'USDT'), cu = q('upbit', S.coin), cb = q('bithumb', S.coin);
+  $('mxNote').innerHTML = (best ? `${S.dir === 'fwd' ? '김프 거래' : '역프 거래'}에 가장 유리한 조합: <b>${EXN[best.d]} × ${EXN[best.o]}</b> (수수료 전, 실질 김프 ${pct(cells[best.k].real)}). ` : '') + '15초마다 갱신. 거래소마다 수수료·출금비·지원 네트워크가 달라 순수익 순위는 다를 수 있습니다.';
+  const tu = qd('upbit', 'USDT'), tb = qd('bithumb', 'USDT'), cu = qd('upbit', S.coin), cb = qd('bithumb', S.coin);
   const rows = [];
   for (const [d, t] of [['upbit', tu], ['bithumb', tb]]) if (t) rows.push(`<tr><td>${EXN[d]} 테더</td><td>${nf(t.last, 1)}원</td><td>${t.bid ? nf(t.bid, 0) + ' / ' + nf(t.ask, 0) : '—'}</td><td>${sp(t.last / (uu * fx) - 1)}</td></tr>`);
   let diff = '';
   if (cu && cb) { const g = cb.last / cu.last - 1; diff = `<div class="mini" style="margin-top:12px"><span>${esc(S.coin)} 빗썸 ÷ 업비트</span><b class="${cls(g)}">${pct(g, 3)}</b><span>업비트 ${won(cu.last)} · 빗썸 ${won(cb.last)}</span></div>`; }
   $('tet2').innerHTML = (rows.length ? tbl(['구분', '현재가', '매수/매도 호가', '테더 김프'], rows) : '<p class="note">테더 시세를 불러오지 못했습니다.</p>')
-    + diff + `<p class="note">환율 ${nf(fx, 2)}원${L.fx ? ' · ' + esc(L.fx.src) : ' · 예시/수동값'}. 국내 두 거래소의 테더 가격이 다르면 같은 코인이라도 실질 김프가 달라집니다.</p>`;
+    + diff + `<p class="note">환율 ${nf(fx, 2)}원 · ${S.src.fx === 'live' && L.fx ? esc(L.fx.src) + (L.fx.daily ? ' ' + dt(L.fx.at) + ' 기준' : '') : S.src.fx === 'man' ? '직접 입력값' : '예시값'}. 국내 두 거래소의 테더 가격이 다르면 같은 코인이라도 실질 김프가 달라집니다.</p>`;
 }
 
 /* ---------- 순위 ---------- */
@@ -1131,14 +1163,15 @@ function renderRank() {
   const sort = $('rkSort').value, vmin = +$('rkVol').value, qq = $('rkQ').value.trim().toUpperCase();
   let rows = [], T, fx, lab;
   const uu = num('uu') || 1;
-  if (S.live && L.m[S.dom] && L.m[S.ovs] && q(S.dom, 'USDT')) {
-    const d = L.m[S.dom], o = L.m[S.ovs]; T = d.USDT.last; fx = L.fx ? L.fx.rate : num('fx');
-    rows = Object.keys(d).filter(k => k !== 'USDT' && o[k] && d[k].last > 0).map(k => ({s:k, pd:d[k].last, po:o[k].last, vol:d[k].vol}));
-    lab = `<span class="pill grn">실시간</span> ${EXN[S.dom]} × ${EXN[S.ovs]} · 국내 테더 ${nf(T, 1)}원 · 환율 ${nf(fx, 1)}원 · ${tm(L.at)} 기준`;
+  const dm = L.m[S.dom], om = L.m[S.ovs];
+  if (S.live && dm && om && dm.USDT) {
+    T = dm.USDT.last; fx = num('fx');
+    rows = Object.keys(dm).filter(k => k !== 'USDT' && om[k]).map(k => ({s:k, pd:dm[k].last, po:om[k].last, vol:dm[k].vol}));
+    lab = `<span class="pill grn">실시간</span> ${EXN[S.dom]} × ${EXN[S.ovs]} · 국내 테더 ${nf(T, 1)}원 · 환율 ${nf(fx, 1)}원 · ${tm(L.mAt)} 기준 (순위가 화면에 보일 때 3분마다 갱신)`;
   } else {
     T = EXD.tether; fx = EXD.fx;
     rows = Object.entries(EXD.coins).map(([k, v]) => ({s:k, pd:v.pd, po:v.po, vol:v.vol}));
-    lab = `<span class="pill amb">예시 데이터 · 가상 수치</span> 환율 ${nf(fx, 0)}원 · 테더 ${nf(T, 0)}원 가정. ${S.live ? '선택한 거래소 시세가 없어 예시를 표시합니다.' : '실시간 시세를 불러오면 실제 순위로 바뀝니다.'}`;
+    lab = `<span class="pill amb">예시 데이터 · 가상 수치</span> 환율 ${nf(fx, 0)}원 · 테더 ${nf(T, 0)}원 가정. ${S.live ? esc(EXN[S.dom] + ' × ' + EXN[S.ovs]) + ' 전체 시세가 없어 예시를 표시합니다.' : '실시간 시세를 불러오면 실제 순위로 바뀝니다.'}`;
   }
   rows.forEach(r => { r.gen = r.pd / (r.po * uu * fx) - 1; r.real = r.pd / (r.po * T) - 1; });
   const total = rows.length;
@@ -1161,10 +1194,10 @@ function renderRank() {
 /* ---------- 입출금 상태 ---------- */
 function renderWallet() {
   if (!S.live) { $('wallet').innerHTML = '<p class="note">실시간 시세를 불러오면 빗썸의 네트워크별 입출금 상태를 표시합니다.</p>'; return; }
-  if (!L.bst) { $('wallet').innerHTML = `<p class="note">빗썸 입출금 상태를 불러오지 못했습니다 (${esc(L.err.bst || '대기')}).</p>`; return; }
+  if (!L.bst) { $('wallet').innerHTML = `<p class="note">빗썸 입출금 상태를 불러오지 못했습니다 (${esc(L.bstErr || '대기')}).</p>`; return; }
   const row = sym => { const n = L.bst[sym]; if (!n) return `<tr><td>${esc(sym)}</td><td colspan="3" class="mut">빗썸 미상장 또는 정보 없음</td></tr>`;
     return n.map(x => `<tr><td>${esc(sym)}</td><td>${esc(x.net)}</td><td class="${x.dep ? 'up' : 'dn'}">${x.dep ? '가능' : '정지'}</td><td class="${x.wd ? 'up' : 'dn'}">${x.wd ? '가능' : '정지'}</td></tr>`).join(''); };
-  $('wallet').innerHTML = `<p class="note" style="margin-top:0">빗썸 공개 API · ${tm(L.t.bst)} 기준</p>` + tbl(['자산', '네트워크', '입금', '출금'], [row(S.coin), row('USDT')]) +
+  $('wallet').innerHTML = `<p class="note" style="margin-top:0">빗썸 공개 API · ${tm(L.bstAt)} 기준</p>` + tbl(['자산', '네트워크', '입금', '출금'], [row(S.coin), row('USDT')]) +
     `<p class="note">${S.dir === 'fwd' ? `김프 거래: ${esc(S.coin)}는 <b>입금</b>, USDT는 <b>출금</b>이 국내 거래소에서 열려 있어야 합니다.` : `역프 거래: ${esc(S.coin)}는 <b>출금</b>, USDT는 <b>입금</b>이 국내 거래소에서 열려 있어야 합니다.`} ${S.dom === 'bithumb' ? '' : '선택한 국내 거래소는 ' + EXN[S.dom] + '이므로 위 표는 참고용입니다.'}</p>`;
 }
 
@@ -1196,37 +1229,41 @@ function save() {
 function load() {
   let d = null; try { d = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) {}
   for (const [k, v] of Object.entries(DEF)) if (k !== 'unit') $(k).value = v;
-  if (!d) return;
-  ['dir','dom','ovs','coin','basis','unit','sb','scen'].forEach(k => { if (typeof d[k] === 'string' && d[k]) S[k] = d[k]; });
+  if (!d || typeof d !== 'object') return;
+  const pick = (k, ok) => { if (typeof d[k] === 'string' && ok.includes(d[k])) S[k] = d[k]; };
+  pick('dir', ['fwd', 'rev']); pick('dom', DOMS); pick('ovs', OVSS); pick('basis', ['last', 'book']); pick('unit', ['USDT', 'KRW']); pick('sb', ['fx', 'usdt']); pick('scen', ['amt', 'kimp', 'tet', 'fx', 'risk', 'goal']);
+  if (typeof d.coin === 'string' && /^[A-Z0-9]{1,15}$/.test(d.coin)) S.coin = d.coin;
   if (typeof d.auto === 'boolean') S.auto = d.auto;
   if (d.wd && typeof d.wd === 'object') S.wd = d.wd;
   if (d.wdU && typeof d.wdU === 'object') S.wdU = d.wdU;
   if (d.ck && typeof d.ck === 'object') S.ck = d.ck;
-  if (d.v) for (const [k, v] of Object.entries(d.v)) if ($(k) && typeof v === 'string') $(k).value = v;
-  if (d.man) for (const [k, v] of Object.entries(d.man)) if ($(k) && typeof v === 'string') { $(k).value = v; S.src[k] = 'man'; }
+  if (d.v) for (const [k, v] of Object.entries(d.v)) if ($(k) && typeof v === 'string') $(k).value = fmtStr(v);
+  if (d.man) for (const [k, v] of Object.entries(d.man)) if (['fx','tether','po','pd'].includes(k) && typeof v === 'string') { $(k).value = fmtStr(v); S.src[k] = 'man'; }
 }
 
 /* ---------- 컨트롤 ---------- */
-function segSet(id, v) { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function segSet(id, v) { document.querySelectorAll('#' + id + ' button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 function setWdForCoin() {
   const k = S.dir + ':' + S.coin;
   setNum('wdC', S.wd[k] != null ? S.wd[k] : (EXWD[S.coin] != null ? EXWD[S.coin] : 0), 8);
   $('wdU').value = S.wdU[S.dir] != null ? S.wdU[S.dir] : DEF.wdU;
 }
 function afterSelChange(coinChanged) {
-  if (S.live) { for (const id of ['tether', 'po', 'pd']) if (S.src[id] === 'man') S.src[id] = 'live'; applyLive(); if (coinChanged) refreshBook(); }
+  if (S.live) { for (const id of ['tether', 'po', 'pd']) if (S.src[id] === 'man') S.src[id] = 'live'; applyLive(); if (coinChanged) tickQuotes(); }
   else if (coinChanged) { for (const id of ['po', 'pd']) if (S.src[id] === 'man') S.src[id] = 'ex'; exampleFill(true); }
   recalc(); renderRank();
 }
 function setCoin(c) {
-  c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15); if (!c || c === S.coin) { $('coinIn').value = S.coin; return; }
+  c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15);
+  $('coinHint').textContent = c === 'USDT' ? 'USDT는 자금을 옮기는 수단이라 코인으로 고를 수 없습니다. 다른 코인을 입력하세요.' : '';
+  if (!c || c === S.coin || c === 'USDT') { $('coinIn').value = S.coin; return; }
   S.coin = c; $('coinIn').value = c; setWdForCoin(); renderCoinChips(); afterSelChange(true);
 }
 function renderCoinChips() {
   $('coinChips').innerHTML = ['BTC', 'ETH', 'XRP', 'SOL', 'DOGE', 'TRX'].map(c => `<button class="chip${c === S.coin ? ' on' : ''}" type="button" data-coin="${c}">${c}</button>`).join('');
 }
 function updateCoinList() {
-  let ks = S.live && L.m[S.dom] && L.m[S.ovs] ? Object.keys(L.m[S.dom]).filter(k => k !== 'USDT' && L.m[S.ovs][k]) : Object.keys(EXD.coins);
+  const ks = S.live && L.m[S.dom] && L.m[S.ovs] ? Object.keys(L.m[S.dom]).filter(k => k !== 'USDT' && L.m[S.ovs][k]) : Object.keys(EXD.coins);
   ks.sort(); $('coinList').innerHTML = ks.map(k => `<option value="${esc(k)}"></option>`).join('');
 }
 
@@ -1254,16 +1291,16 @@ function bind() {
   $('coinIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); setCoin($('coinIn').value); } });
   $('coinChips').addEventListener('click', e => { const b = e.target.closest('[data-coin]'); if (b) setCoin(b.dataset.coin); });
   $('auto').addEventListener('change', () => { S.auto = $('auto').checked; save(); });
-  $('btnLive').addEventListener('click', () => refresh(true));
+  $('btnLive').addEventListener('click', () => refreshAll(true));
   $('btnReset').addEventListener('click', () => {
     for (const [k, v] of Object.entries(DEF)) if (k !== 'unit') $(k).value = v;
     S.unit = 'USDT'; segSet('segUnit', 'USDT'); S.wd = {}; S.wdU = {};
     for (const id of ['fx', 'tether', 'po', 'pd']) S.src[id] = S.live ? 'live' : 'ex';
     setWdForCoin(); if (S.live) applyLive(); else exampleFill(false); recalc();
   });
-  $('scTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.scen = b.dataset.v; segSet('scTabs', S.scen); if (PP) renderScen(PP); save(); });
+  $('scTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.scen = b.dataset.v; segSet('scTabs', S.scen); if (PP && R) renderScen(PP); save(); });
   $('scCtl').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || !PP) return;
     if (b.closest('#segFx')) { S.fxMode = b.dataset.v; renderScen(PP); }
     if (b.closest('#segTp')) {
       const raw = num('tpAmt'), T = num('tether');
@@ -1273,17 +1310,32 @@ function bind() {
   });
   ['rkSort', 'rkVol', 'rkOut'].forEach(id => $(id).addEventListener('change', renderRank));
   $('rkQ').addEventListener('input', renderRank);
-  $('rkTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-c]'); if (tr) { setCoin(tr.dataset.c); $('calc').scrollIntoView({behavior:'smooth'}); } });
+  $('rkTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-c]'); if (tr) { setCoin(tr.dataset.c); $('calc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } });
   $('rkTbl').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-c]'); if (tr && e.key === 'Enter') setCoin(tr.dataset.c); });
   document.addEventListener('click', e => {
     const c = e.target.closest('.mx button.cell');
     if (c) { S.dom = c.dataset.d; S.ovs = c.dataset.o; $('selDom').value = S.dom; $('selOvs').value = S.ovs; updateCoinList(); afterSelChange(false); return; }
     const g = e.target.closest('[data-go]'); if (g) { S.dir = g.dataset.go; segSet('segDir', S.dir); setWdForCoin(); if (S.live) applyLive(); recalc(); return; }
     const rl = e.target.closest('.tag .rl'); if (rl) { S.src[rl.dataset.f] = 'live'; applyLive(); recalc(); return; }
-    if (e.target.closest('[data-act=live]')) refresh(true);
+    if (e.target.closest('[data-act=live]')) refreshAll(true);
   });
   $('ckList').addEventListener('change', e => { const i = e.target.closest('input[data-k]'); if (i) { S.ck[i.dataset.k] = i.checked; save(); } });
-  setInterval(() => { if (S.live && S.auto && !document.hidden && !busy) refresh(); }, 30000);
+
+  /* 갱신 주기: 선택 코인 15초 · 전체 시세(순위·입출금) 3분, 순위나 체크리스트가 화면에 보일 때만 · 환율 10분 */
+  let rankVis = false;
+  const marketTick = async () => { await refreshMarkets(); updateCoinList(); renderRank(); renderWallet(); renderMarket(); };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { rankVis = es.some(x => x.isIntersecting) || [...document.querySelectorAll('#rank,#check')].some(el => el.dataset.vis === '1');
+      es.forEach(x => { x.target.dataset.vis = x.isIntersecting ? '1' : ''; });
+      rankVis = [...document.querySelectorAll('#rank,#check')].some(el => el.dataset.vis === '1');
+      if (rankVis && S.live && !aBusy && Date.now() - L.mAt > MARKET_MS) marketTick(); });
+    io.observe($('rank')); io.observe($('check'));
+  } else rankVis = true;
+  setInterval(() => { if (S.live && S.auto && !document.hidden && !aBusy) tickQuotes(); }, QUOTE_MS);
+  setInterval(() => { if (S.live && rankVis && !document.hidden && !aBusy) marketTick(); }, MARKET_MS);
+  setInterval(async () => { if (S.live && !document.hidden && !aBusy) { await refreshFx(); applyLive(); recalc(); } }, FX_MS);
+  setInterval(tickAges, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.live && S.auto && !aBusy && Date.now() - L.at > QUOTE_MS) tickQuotes(); });
 }
 
 /* ---------- 시작 ---------- */
@@ -1291,9 +1343,9 @@ load();
 $('selDom').value = S.dom; $('selOvs').value = S.ovs; $('coinIn').value = S.coin; $('auto').checked = S.auto;
 ['segDir:dir', 'segBasis:basis', 'segUnit:unit', 'segSB:sb', 'scTabs:scen'].forEach(x => { const [id, k] = x.split(':'); segSet(id, S[k]); });
 document.querySelectorAll('#ckList input[data-k]').forEach(i => { i.checked = !!S.ck[i.dataset.k]; });
-setWdForCoin(); exampleFill(false); renderCoinChips(); updateCoinList(); bind(); renderAll();
-refresh();
-window.KIMP = {run, params, S, L};
+setWdForCoin(); exampleFill(false); renderCoinChips(); updateCoinList(); bind(); recalc(); renderRank();
+refreshAll(false);
+window.KIMP = {run:C.run, params, S, L};
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

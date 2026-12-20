@@ -1,0 +1,16 @@
+{
+  "name": "김프 실질 수익률 계산기",
+  "short_name": "김프계산기",
+  "description": "일반 김프에서 테더 프리미엄을 걷어낸 실질 김프와 수수료 차감 후 순수익률을 거래소별로 계산합니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
