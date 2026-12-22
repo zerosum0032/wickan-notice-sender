@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+@theme {
+  --color-background: #000000;
+  --color-card: #0d0e10;
+  --color-raised: #17191d;
+  --color-border: #24272c;
+  --color-input: #343840;
+  --color-foreground: #f2f3f5;
+  --color-muted: #a1a8b3;
+  --color-dim: #838b97;
+  --color-up: #22c983;
+  --color-down: #f4646f;
+  --color-warn: #f0b429;
+  --color-info: #6db1f7;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --radius-lg: 10px;
+  --radius-md: 7px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: dark;
+    background: #000;
+  }
+  body {
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-info;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
